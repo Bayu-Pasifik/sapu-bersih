@@ -21,12 +21,18 @@ class SafetyVerdict {
 class SafetyRules {
   SafetyRules({
     Iterable<String> exclusions = const [],
+    Iterable<String>? allowUnder,
     this.resolveLink = _defaultResolveLink,
-  }) : _exclusions = exclusions.map(normalize).toSet();
+  })  : _exclusions = exclusions.map(normalize).toSet(),
+        _allowUnder = (allowUnder ?? defaultJunkAllowList()).map(normalize).toSet();
 
   /// Resolves symlinks / junctions. Injectable so tests need no real links.
   final String Function(String path) resolveLink;
   final Set<String> _exclusions;
+
+  /// Narrow folders that are allowed even though a system rule covers them
+  /// (for example the Windows Temp folder). Anything outside them stays blocked.
+  final Set<String> _allowUnder;
 
   static final p.Context _win = p.Context(style: p.Style.windows);
 
@@ -77,10 +83,19 @@ class SafetyRules {
     return c == r || c.startsWith(r.endsWith(r'\') ? r : '$r\\');
   }
 
+  bool _inAllowList(String n) {
+    for (final a in _allowUnder) {
+      if (n == a || n.startsWith('$a\\')) return true;
+    }
+    return false;
+  }
+
   SafetyVerdict _checkNormalized(String n) {
-    for (final re in _blockedPatterns) {
-      if (re.hasMatch(n)) {
-        return const SafetyVerdict.blocked('Folder sistem dilindungi');
+    if (!_inAllowList(n)) {
+      for (final re in _blockedPatterns) {
+        if (re.hasMatch(n)) {
+          return const SafetyVerdict.blocked('Folder sistem dilindungi');
+        }
       }
     }
     for (final ex in _exclusions) {
@@ -125,4 +140,17 @@ class SafetyRules {
 
   bool isAllowed(String path, {String? scanRoot}) =>
       check(path, scanRoot: scanRoot).allowed;
+}
+
+/// System sub-folders that only hold disposable cache files. They are the
+/// only places under protected roots that cleaning may touch.
+List<String> defaultJunkAllowList({Map<String, String>? env}) {
+  final e = env ?? Platform.environment;
+  final windir = e['SystemRoot'] ?? e['WINDIR'] ?? r'C:\Windows';
+  final local = e['LOCALAPPDATA'];
+  return [
+    '$windir\\Temp',
+    '$windir\\SoftwareDistribution\\Download',
+    if (local != null) '$local\\Microsoft\\Windows\\Explorer',
+  ];
 }

@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../shared/format.dart';
 import '../../shared/theme.dart';
+import '../dev/dev_page.dart';
 import '../duplicates/duplicates_page.dart';
+import '../junk/junk_page.dart';
 import '../scan/scan_controller.dart';
 import '../scan/scan_page.dart';
 
@@ -20,6 +22,8 @@ final destinations = <Destination>[
   Destination('scan', 'Pindai', Icons.search, (_) => const ScanPage()),
   Destination(
       'duplicates', 'Duplikat', Icons.copy_all_outlined, (_) => const DuplicatesPage()),
+  Destination('junk', 'Sampah', Icons.delete_sweep_outlined, (_) => const JunkPage()),
+  Destination('dev', 'Proyek Dev', Icons.code, (_) => const DevPage()),
 ];
 
 final navProvider = NotifierProvider<NavController, String>(NavController.new);

@@ -82,3 +82,56 @@ class WindowsRecycleBin implements RecycleBin {
     }
   }
 }
+
+// SHQUERYRBINFO: cbSize must be set before the call.
+base class _QueryInfo extends Struct {
+  @Uint32()
+  external int cbSize;
+
+  @Int64()
+  external int size;
+
+  @Int64()
+  external int numItems;
+}
+
+typedef _QueryNative = Int32 Function(Pointer<Utf16>, Pointer<_QueryInfo>);
+typedef _QueryDart = int Function(Pointer<Utf16>, Pointer<_QueryInfo>);
+typedef _EmptyNative = Int32 Function(IntPtr, Pointer<Utf16>, Uint32);
+typedef _EmptyDart = int Function(int, Pointer<Utf16>, int);
+
+/// Size and item count of the whole Recycle Bin, and a way to empty it.
+class RecycleBinStats {
+  const RecycleBinStats({required this.bytes, required this.items});
+
+  final int bytes;
+  final int items;
+
+  static const empty = RecycleBinStats(bytes: 0, items: 0);
+
+  static RecycleBinStats query() {
+    if (!Platform.isWindows) return empty;
+    final fn = DynamicLibrary.open('shell32.dll')
+        .lookupFunction<_QueryNative, _QueryDart>('SHQueryRecycleBinW');
+    final info = calloc<_QueryInfo>();
+    try {
+      info.ref.cbSize = sizeOf<_QueryInfo>();
+      final hr = fn(nullptr, info);
+      if (hr != 0) return empty;
+      return RecycleBinStats(bytes: info.ref.size, items: info.ref.numItems);
+    } finally {
+      calloc.free(info);
+    }
+  }
+
+  /// Empties the Recycle Bin for all drives. This is permanent.
+  static bool emptyAll() {
+    if (!Platform.isWindows) return false;
+    final fn = DynamicLibrary.open('shell32.dll')
+        .lookupFunction<_EmptyNative, _EmptyDart>('SHEmptyRecycleBinW');
+    // SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND
+    final hr = fn(0, nullptr, 0x1 | 0x2 | 0x4);
+    // S_OK, or S_FALSE (0x1) when the bin was already empty.
+    return hr == 0 || hr == 1;
+  }
+}

@@ -6,6 +6,7 @@ import '../../core/cleaner/cleaner_service.dart';
 import '../../core/cleaner/safety_rules.dart';
 import '../../core/scanner/models.dart';
 import '../../core/scanner/scan_worker.dart';
+import '../cleanup/cleanup_common.dart';
 
 enum ScanPhase { idle, scanning, done, failed }
 
@@ -24,7 +25,6 @@ class ScanState {
     this.skipped = const [],
     this.error,
     this.selected = const {},
-    this.simulate = true,
     this.lastReport,
     this.cleaning = false,
     this.wasCancelled = false,
@@ -43,7 +43,6 @@ class ScanState {
 
   /// Paths of duplicate files marked for removal.
   final Set<String> selected;
-  final bool simulate;
   final CleanReport? lastReport;
   final bool cleaning;
   final bool wasCancelled;
@@ -72,7 +71,6 @@ class ScanState {
     List<String>? skipped,
     String? error,
     Set<String>? selected,
-    bool? simulate,
     CleanReport? lastReport,
     bool clearReport = false,
     bool? cleaning,
@@ -90,7 +88,6 @@ class ScanState {
         skipped: skipped ?? this.skipped,
         error: error,
         selected: selected ?? this.selected,
-        simulate: simulate ?? this.simulate,
         lastReport: clearReport ? null : (lastReport ?? this.lastReport),
         cleaning: cleaning ?? this.cleaning,
         wasCancelled: wasCancelled ?? this.wasCancelled,
@@ -133,7 +130,6 @@ class ScanController extends Notifier<ScanState> {
     state = state.copyWith(roots: state.roots.where((r) => r != path).toList());
   }
 
-  void setSimulate(bool value) => state = state.copyWith(simulate: value);
 
   void start() {
     if (state.roots.isEmpty || state.phase == ScanPhase.scanning) return;
@@ -236,7 +232,7 @@ class ScanController extends Notifier<ScanState> {
 
   Future<CleanReport> runClean() async {
     state = state.copyWith(cleaning: true);
-    final mode = state.simulate ? CleanMode.simulate : CleanMode.clean;
+    final mode = ref.read(simulateProvider) ? CleanMode.simulate : CleanMode.clean;
     final report = await ref
         .read(cleanerServiceProvider)
         .run(selectedItems(), mode: mode);

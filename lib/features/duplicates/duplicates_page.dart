@@ -5,7 +5,8 @@ import '../../core/scanner/models.dart';
 import '../../shared/format.dart';
 import '../../shared/theme.dart';
 import '../scan/scan_controller.dart';
-import 'confirm_dialog.dart';
+import '../cleanup/cleanup_action_bar.dart';
+import '../cleanup/confirm_dialog.dart';
 
 final _selectedGroupProvider =
     NotifierProvider<_SelectedGroup, String?>(_SelectedGroup.new);
@@ -252,45 +253,18 @@ class _ActionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
     final ctl = ref.read(scanControllerProvider.notifier);
-    final count = state.selected.length;
-    final report = state.lastReport;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(top: BorderSide(color: c.border)),
+    return CleanupActionBar(
+      count: state.selected.length,
+      bytes: state.selectedBytes,
+      busy: state.cleaning,
+      report: state.lastReport,
+      onRun: () => confirmAndClean(
+        context,
+        ref,
+        items: ctl.selectedItems(),
+        run: ctl.runClean,
       ),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(count == 0
-                ? 'Belum ada file dipilih'
-                : '$count file dipilih · ${formatBytes(state.selectedBytes)}'),
-            if (report != null)
-              Text(
-                report.touchedDisk
-                    ? '${report.processed.length} file dipindahkan ke Recycle Bin (${formatBytes(report.bytes)})'
-                        '${report.failed.isEmpty ? '' : ', ${report.failed.length} gagal'}'
-                    : 'Simulasi: ${report.processed.length} file akan dipindahkan (${formatBytes(report.bytes)}). Tidak ada yang berubah.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-          ]),
-        ),
-        const Text('Simulasi'),
-        Switch(value: state.simulate, onChanged: ctl.setSimulate),
-        const SizedBox(width: 12),
-        FilledButton.icon(
-          onPressed: count == 0 || state.cleaning
-              ? null
-              : () => confirmAndClean(context, ref),
-          icon: Icon(state.simulate ? Icons.visibility_outlined : Icons.delete_outline),
-          label: Text(state.simulate
-              ? 'Simulasikan $count file'
-              : 'Pindahkan $count file ke Recycle Bin'),
-        ),
-      ]),
     );
   }
 }

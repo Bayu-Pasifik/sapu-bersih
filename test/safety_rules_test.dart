@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sapubersih/core/cleaner/safety_rules.dart';
 
 void main() {
+  junkAllowListTests();
   final rules = SafetyRules(
     exclusions: [r'D:\Foto Penting'],
     resolveLink: (p) =>
@@ -70,5 +71,45 @@ void main() {
     expect(SafetyRules.normalize('D:/Coding/A/'),
         SafetyRules.normalize(r'd:\coding\a'));
     expect(SafetyRules.isUnder(r'D:\Coding\a', r'd:\coding'), isTrue);
+  });
+}
+
+void junkAllowListTests() {
+  group('allow list for disposable system caches', () {
+    final rules = SafetyRules(allowUnder: [
+      r'C:\Windows\Temp',
+      r'C:\Windows\SoftwareDistribution\Download',
+    ]);
+
+    test('allows the listed folders and their children', () {
+      expect(rules.check(r'C:\Windows\Temp').allowed, isTrue);
+      expect(rules.check(r'C:\Windows\Temp\abc\x.tmp').allowed, isTrue);
+      expect(
+          rules.check(r'C:\Windows\SoftwareDistribution\Download\a').allowed, isTrue);
+    });
+
+    test('everything else under Windows stays blocked', () {
+      expect(rules.check(r'C:\Windows').allowed, isFalse);
+      expect(rules.check(r'C:\Windows\System32\x.dll').allowed, isFalse);
+      expect(rules.check(r'C:\Windows\TempEvil\x').allowed, isFalse);
+      expect(rules.check(r'C:\Windows\SoftwareDistribution\DataStore').allowed,
+          isFalse);
+    });
+
+    test('default allow list is built from the environment with real separators', () {
+      final list = defaultJunkAllowList(env: {
+        'SystemRoot': r'C:\Windows',
+        'LOCALAPPDATA': r'C:\Users\a\AppData\Local',
+      });
+      expect(list, contains(r'C:\Windows\Temp'));
+      expect(list, contains(r'C:\Windows\SoftwareDistribution\Download'));
+      expect(list, contains(r'C:\Users\a\AppData\Local\Microsoft\Windows\Explorer'));
+    });
+
+    test('user exclusions still win inside the allow list', () {
+      final r = SafetyRules(
+          allowUnder: [r'C:\Windows\Temp'], exclusions: [r'C:\Windows\Temp\keep']);
+      expect(r.check(r'C:\Windows\Temp\keep\a').allowed, isFalse);
+    });
   });
 }
