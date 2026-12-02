@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SapuBersih — Pembersih file aman untuk Windows</title>
+<meta name="description" content="Cari file duplikat, sampah sistem, dan folder build dev. Simulasi dulu, semua masuk Recycle Bin. Lokal, tanpa iklan.">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#F6F7F9;--surface:#fff;--border:#DCE0E7;--text:#1A1D23;--muted:#5B6272;--primary:#1F7A6D;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#14171C;--surface:#1C2027;--border:#323844;--text:#E8EAEE;--muted:#9AA1AF;--primary:#3DB5A3;--on:#0B1F1C}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:0 24px}
+header{padding:72px 0 40px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+header img{width:96px;height:96px}
+h1{font-size:40px;line-height:1.15;margin:0 0 8px;font-weight:600}
+p.lead{margin:0;color:var(--muted);font-size:18px;max-width:52ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 56px}
+a.btn{display:inline-block;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;border:1px solid var(--border);color:var(--text);background:var(--surface)}
+a.btn.primary{background:var(--primary);color:var(--on);border-color:var(--primary)}
+a.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+h2{font-size:22px;margin:0 0 16px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:56px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+ul{padding-left:20px;margin:0 0 56px}li{margin-bottom:8px}
+footer{border-top:1px solid var(--border);padding:24px 0 48px;color:var(--muted);font-size:14px}
+footer a{color:var(--primary)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<img src="icon.png" alt="Ikon SapuBersih">
+<div>
+<h1>SapuBersih</h1>
+<p class="lead">Cari file duplikat, sampah sistem, dan folder build proyek dev. Bersihkan dengan aman: simulasi dulu, semua masuk Recycle Bin.</p>
+</div>
+</header>
+<div class="cta">
+<a class="btn primary" href="https://github.com/Bayu-Pasifik/sapu-bersih/releases/latest">Unduh untuk Windows</a>
+<a class="btn" href="https://github.com/Bayu-Pasifik/sapu-bersih">Kode sumber</a>
+</div>
+
+<h2>Kenapa aman</h2>
+<ul>
+<li><b>Simulasi aktif secara default.</b> Tidak ada yang berubah di disk sampai Anda mematikannya.</li>
+<li><b>Recycle Bin, bukan hapus permanen.</b> Hanya cache terkenal yang dihapus langsung, dan diberi label jelas.</li>
+<li><b>Aturan keamanan keras.</b> <code>C:\Windows</code>, Program Files, root drive, dan profil pengguna selalu ditolak.</li>
+<li><b>Grup duplikat tidak pernah dikosongkan.</b> Minimal satu salinan selalu disimpan.</li>
+<li><b>Semua lokal.</b> Tidak ada data dikirim ke mana pun.</li>
+</ul>
+
+<h2>Fitur</h2>
+<div class="grid">
+<div class="card"><h3>Duplikat</h3><p>Deteksi bertahap: ukuran, hash parsial, lalu SHA-256 penuh.</p></div>
+<div class="card"><h3>Sampah sistem</h3><p>Temp, cache Chrome dan Edge, thumbnail, crash dump, installer lama.</p></div>
+<div class="card"><h3>Proyek dev</h3><p><code>node_modules</code>, <code>build</code>, <code>.dart_tool</code>, <code>target</code>. Menghormati status git.</p></div>
+<div class="card"><h3>File besar</h3><p>Daftar 50 teratas dan treemap yang bisa diklik.</p></div>
+<div class="card"><h3>Riwayat</h3><p>Setiap simulasi dan pembersihan tercatat, lengkap dengan tombol buka Recycle Bin.</p></div>
+<div class="card"><h3>Dwibahasa</h3><p>Bahasa Indonesia dan English, tema terang dan gelap.</p></div>
+</div>
+
+<h2>Instal</h2>
+<ul>
+<li><code>SapuBersih-Setup-&lt;versi&gt;.exe</code>: installer per-pengguna, tanpa admin.</li>
+<li><code>SapuBersih-&lt;versi&gt;-portable.zip</code>: ekstrak lalu jalankan <code>sapubersih.exe</code>.</li>
+</ul>
+<p style="margin-bottom:56px"><a href="https://github.com/Bayu-Pasifik/sapu-bersih/releases/latest">Halaman rilis</a></p>
+</main>
+<footer><main>SapuBersih · <a href="https://github.com/Bayu-Pasifik/sapu-bersih/blob/main/CHANGELOG.md">Changelog</a></main></footer>
+</body>
+</html>
