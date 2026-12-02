@@ -5,8 +5,10 @@ import '../../core/cleaner/recycle_bin.dart';
 import '../../core/junk/junk_categories.dart';
 import '../../core/junk/junk_scanner.dart';
 import '../../core/scanner/downloads_scanner.dart';
+import '../../core/db/providers.dart';
 import '../cleanup/cleanup_common.dart';
 import '../scan/scan_controller.dart';
+import '../settings/settings_controller.dart';
 
 const oldDownloadsId = 'old_downloads';
 
@@ -18,7 +20,6 @@ class JunkState {
     this.selected = const {},
     this.report,
     this.cleaning = false,
-    this.downloadDays = 90,
   });
 
   final List<JunkFinding> findings;
@@ -29,7 +30,6 @@ class JunkState {
   final Set<String> selected;
   final CleanReport? report;
   final bool cleaning;
-  final int downloadDays;
 
   JunkFinding? byId(String id) {
     for (final f in findings) {
@@ -52,7 +52,6 @@ class JunkState {
     CleanReport? report,
     bool clearReport = false,
     bool? cleaning,
-    int? downloadDays,
   }) =>
       JunkState(
         findings: findings ?? this.findings,
@@ -61,7 +60,6 @@ class JunkState {
         selected: selected ?? this.selected,
         report: clearReport ? null : (report ?? this.report),
         cleaning: cleaning ?? this.cleaning,
-        downloadDays: downloadDays ?? this.downloadDays,
       );
 }
 
@@ -75,9 +73,10 @@ class JunkController extends Notifier<JunkState> {
   Future<void> scan() async {
     if (state.scanning) return;
     state = state.copyWith(scanning: true, clearReport: true);
-    final days = state.downloadDays;
+    final days = ref.read(settingsProvider).downloadDays;
     try {
-      final findings = await scanJunk(defaultJunkSpecs());
+      final findings = await scanJunk(defaultJunkSpecs(),
+          exclusions: ref.read(exclusionsProvider));
       final withBytes = <JunkFinding>[];
       for (final f in findings) {
         if (f.spec.special == 'recycleBin') {
@@ -88,7 +87,8 @@ class JunkController extends Notifier<JunkState> {
         }
       }
       final downloads =
-          await scanOldDownloads(defaultDownloadsFolder(), olderThanDays: days);
+          await scanOldDownloads(defaultDownloadsFolder(),
+              olderThanDays: days, exclusions: ref.read(exclusionsProvider));
       withBytes.add(JunkFinding(
         spec: JunkSpec(
           id: oldDownloadsId,
@@ -118,7 +118,6 @@ class JunkController extends Notifier<JunkState> {
     }
   }
 
-  void setDownloadDays(int days) => state = state.copyWith(downloadDays: days);
 
   void toggle(String id) {
     final next = {...state.selected};

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/cleaner/cleaner_service.dart';
 import '../../core/dev/dev_folder_detector.dart';
+import '../../core/db/providers.dart';
 import '../cleanup/cleanup_common.dart';
 import '../scan/scan_controller.dart';
 
@@ -84,7 +85,8 @@ class DevController extends Notifier<DevState> {
     if (state.scanning || state.roots.isEmpty) return;
     state = state.copyWith(scanning: true, clearReport: true);
     try {
-      final folders = await findDevFoldersInBackground(state.roots);
+      final folders = await findDevFoldersInBackground(state.roots,
+          exclusions: ref.read(exclusionsProvider));
       state = state.copyWith(
         folders: folders,
         scanning: false,

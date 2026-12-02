@@ -8,6 +8,7 @@ import '../../core/db/providers.dart';
 import '../../core/scanner/models.dart';
 import '../../core/scanner/scan_worker.dart';
 import '../cleanup/cleanup_common.dart';
+import '../settings/settings_controller.dart';
 
 enum ScanPhase { idle, scanning, done, failed }
 
@@ -160,6 +161,7 @@ class ScanController extends Notifier<ScanState> {
     final handle = startScan(ScanRequest(
       roots: state.roots,
       exclusions: ref.read(exclusionsProvider),
+      minSize: ref.read(settingsProvider).minSizeBytes,
       cache: db.loadHashCache(state.roots),
     ));
     _handle = handle;

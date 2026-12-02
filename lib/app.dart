@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/settings/settings_controller.dart';
 import 'features/shell/app_shell.dart';
 import 'shared/theme.dart';
 
@@ -14,7 +15,7 @@ class SapuBersihApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(settingsProvider).themeMode,
       home: const AppShell(),
     );
   }

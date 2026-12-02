@@ -10,6 +10,7 @@ import '../large/large_page.dart';
 import '../duplicates/duplicates_page.dart';
 import '../junk/junk_page.dart';
 import '../scan/scan_controller.dart';
+import '../settings/settings_page.dart';
 
 
 class Destination {
@@ -29,6 +30,7 @@ final destinations = <Destination>[
   Destination('dev', 'Proyek Dev', Icons.code, (_) => const DevPage()),
   Destination('large', 'File Besar', Icons.pie_chart_outline, (_) => const LargePage()),
   Destination('history', 'Riwayat', Icons.history, (_) => const HistoryPage()),
+  Destination('settings', 'Pengaturan', Icons.settings_outlined, (_) => const SettingsPage()),
 ];
 
 final navProvider = NotifierProvider<NavController, String>(NavController.new);
