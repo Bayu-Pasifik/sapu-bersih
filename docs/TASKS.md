@@ -83,7 +83,7 @@ Format: `ID` · tugas · estimasi · dependensi. Estimasi dalam jam kerja efekti
 - [ ] **T-052** Uji di Windows 10 dan 11 bersih · 3 jam · T-051
 - [x] **T-053** README, tangkapan layar, catatan rilis · 3 jam · T-052
 - [x] **T-054** Jalankan UAT (TEST-PLAN bagian 6) dan perbaiki temuan · 6 jam · T-052
-- [ ] **T-055** Tag `v1.0.0` dan publikasi Release · 1 jam · T-054
+- [x] **T-055** Tag `v1.0.0` dan publikasi Release · 1 jam · T-054
 
 ---
 

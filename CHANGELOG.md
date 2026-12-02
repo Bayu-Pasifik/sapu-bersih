@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-02)
 
 First version. See `docs/TASKS.md` for the task list this was built from.
 
