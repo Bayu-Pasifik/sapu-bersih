@@ -37,7 +37,6 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^3.5.0
   path: ^1.9.1
-  path_provider: ^2.1.6
   crypto: ^3.0.8
   sqlite3: ^3.9.2
   ffi: ^2.2.0

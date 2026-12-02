@@ -68,6 +68,7 @@ class CleanerService {
     RecycleBin? recycleBin,
     this.permanentDelete = _deleteForever,
     this.batchSize = 50,
+    this.onReport,
   }) : recycleBin = recycleBin ?? WindowsRecycleBin();
 
   final SafetyRules rules;
@@ -75,7 +76,20 @@ class CleanerService {
   final PermanentDelete permanentDelete;
   final int batchSize;
 
+  /// Called with every finished report (used to write the history).
+  final void Function(CleanReport report)? onReport;
+
   Future<CleanReport> run(
+    List<CleanItem> items, {
+    CleanMode mode = CleanMode.simulate,
+    void Function(int done, int total)? onProgress,
+  }) async {
+    final report = await _run(items, mode: mode, onProgress: onProgress);
+    onReport?.call(report);
+    return report;
+  }
+
+  Future<CleanReport> _run(
     List<CleanItem> items, {
     CleanMode mode = CleanMode.simulate,
     void Function(int done, int total)? onProgress,

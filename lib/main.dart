@@ -8,6 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/legacy.dart';
 
 import 'app.dart';
+import 'core/app_paths.dart';
+import 'core/db/database.dart';
+import 'core/db/providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,5 +27,9 @@ Future<void> main() async {
       await windowManager.focus();
     });
   }
-  runApp(const ProviderScope(child: SapuBersihApp()));
+  final db = AppDatabase.open(databasePath());
+  runApp(ProviderScope(
+    overrides: [databaseProvider.overrideWithValue(db)],
+    child: const SapuBersihApp(),
+  ));
 }

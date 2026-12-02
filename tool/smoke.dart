@@ -19,7 +19,7 @@ Future<void> main() async {
   print('--- Old downloads (90d) ---');
   final dl = scanOldDownloadsSync(defaultDownloadsFolder());
   print('${dl.length} item, ${mb(dl.fold(0, (a, i) => a + i.size))}');
-  print('--- Dev folders in D:\Coding\windows ---');
+  print(r'--- Dev folders in D:\Coding\windows ---');
   final dev = await findDevFolders([r'D:\Coding\windows']);
   for (final d in dev.take(15)) {
     print('${d.status.name.padRight(8)} ${mb(d.size).padLeft(10)}  ${d.path}');

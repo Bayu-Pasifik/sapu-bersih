@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/cleaner/cleaner_service.dart';
 import '../../core/cleaner/safety_rules.dart';
+import '../../core/db/providers.dart';
 import '../../core/scanner/models.dart';
 import '../../core/scanner/scan_worker.dart';
 import '../cleanup/cleanup_common.dart';
@@ -94,11 +95,20 @@ class ScanState {
       );
 }
 
-final safetyRulesProvider = Provider<SafetyRules>((ref) => SafetyRules());
-
-final cleanerServiceProvider = Provider<CleanerService>(
-  (ref) => CleanerService(rules: ref.watch(safetyRulesProvider)),
+final safetyRulesProvider = Provider<SafetyRules>(
+  (ref) => SafetyRules(exclusions: ref.watch(exclusionsProvider)),
 );
+
+final cleanerServiceProvider = Provider<CleanerService>((ref) {
+  final db = ref.watch(databaseProvider);
+  return CleanerService(
+    rules: ref.watch(safetyRulesProvider),
+    onReport: (report) {
+      db.recordSession(report);
+      ref.invalidate(historyProvider);
+    },
+  );
+});
 
 final scanControllerProvider =
     NotifierProvider<ScanController, ScanState>(ScanController.new);
@@ -146,7 +156,12 @@ class ScanController extends Notifier<ScanState> {
       clearReport: true,
       wasCancelled: false,
     );
-    final handle = startScan(ScanRequest(roots: state.roots));
+    final db = ref.read(databaseProvider);
+    final handle = startScan(ScanRequest(
+      roots: state.roots,
+      exclusions: ref.read(exclusionsProvider),
+      cache: db.loadHashCache(state.roots),
+    ));
     _handle = handle;
     _sub = handle.events.listen(_onEvent);
   }
@@ -159,6 +174,7 @@ class ScanController extends Notifier<ScanState> {
         state = state.copyWith(
             stage: e.stage, done: e.done, total: e.total, current: e.current);
       case ScanDone():
+        ref.read(databaseProvider).saveHashes(e.result.newHashes);
         state = state.copyWith(
           phase: ScanPhase.done,
           files: e.files,
