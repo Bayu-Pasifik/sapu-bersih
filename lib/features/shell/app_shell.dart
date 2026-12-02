@@ -18,6 +18,7 @@ import '../junk/junk_page.dart';
 import '../large/large_page.dart';
 import '../scan/scan_controller.dart';
 import '../settings/settings_page.dart';
+import '../update/update_banner.dart';
 
 class Destination {
   const Destination(this.id, this.label, this.icon, this.builder);
@@ -125,6 +126,7 @@ class AppShell extends ConsumerWidget {
               ),
               Expanded(
                 child: Column(children: [
+                  const UpdateBanner(),
                   if (error != null) _ErrorBanner(message: error),
                   Expanded(child: dest.builder(context)),
                 ]),

@@ -230,5 +230,18 @@
   "blockDots": "Path mengandung ..",
   "blockLink": "Link menunjuk ke lokasi terlarang",
   "blockOutside": "Path keluar dari folder yang dipindai",
-  "blockMissing": "File sudah tidak ada"
+  "blockMissing": "File sudah tidak ada",
+  "updateAvailable": "Versi baru {version} tersedia.",
+  "@updateAvailable": {"placeholders": {"version": {"type": "String"}}},
+  "updateOpen": "Buka halaman unduhan",
+  "setUpdates": "Pembaruan",
+  "setUpdateCurrent": "Versi terpasang: {version}",
+  "@setUpdateCurrent": {"placeholders": {"version": {"type": "String"}}},
+  "setUpdateCheck": "Cek versi baru",
+  "setUpdateChecking": "Memeriksa...",
+  "setUpdateUpToDate": "Sudah versi terbaru.",
+  "setUpdateFailed": "Gagal memeriksa: {message}",
+  "@setUpdateFailed": {"placeholders": {"message": {"type": "String"}}},
+  "setUpdateAuto": "Cek otomatis saat aplikasi dibuka",
+  "setUpdatePrivacy": "Hanya meminta info rilis terbaru dari GitHub. Tidak ada data dikirim."
 }

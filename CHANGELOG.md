@@ -14,6 +14,7 @@ First version. See `docs/TASKS.md` for the task list this was built from.
 - History of every run, excluded folders, thresholds, theme and language (Indonesian, English).
 - Keyboard shortcuts, visible focus ring, layouts checked at 150% text size.
 - Rotating log file and an error banner instead of a crash.
+- Update check: asks GitHub for the latest release at start-up (can be turned off) or on demand in Settings, and shows a banner with a link. It never downloads or installs anything.
 - Installer (Inno Setup), portable ZIP, and CI/release workflows.
 
 ### Performance

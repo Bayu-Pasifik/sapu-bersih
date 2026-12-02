@@ -1165,6 +1165,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'File sudah tidak ada'**
   String get blockMissing;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi baru {version} tersedia.'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateOpen.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka halaman unduhan'**
+  String get updateOpen;
+
+  /// No description provided for @setUpdates.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembaruan'**
+  String get setUpdates;
+
+  /// No description provided for @setUpdateCurrent.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi terpasang: {version}'**
+  String setUpdateCurrent(String version);
+
+  /// No description provided for @setUpdateCheck.
+  ///
+  /// In id, this message translates to:
+  /// **'Cek versi baru'**
+  String get setUpdateCheck;
+
+  /// No description provided for @setUpdateChecking.
+  ///
+  /// In id, this message translates to:
+  /// **'Memeriksa...'**
+  String get setUpdateChecking;
+
+  /// No description provided for @setUpdateUpToDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah versi terbaru.'**
+  String get setUpdateUpToDate;
+
+  /// No description provided for @setUpdateFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memeriksa: {message}'**
+  String setUpdateFailed(String message);
+
+  /// No description provided for @setUpdateAuto.
+  ///
+  /// In id, this message translates to:
+  /// **'Cek otomatis saat aplikasi dibuka'**
+  String get setUpdateAuto;
+
+  /// No description provided for @setUpdatePrivacy.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya meminta info rilis terbaru dari GitHub. Tidak ada data dikirim.'**
+  String get setUpdatePrivacy;
 }
 
 class _AppLocalizationsDelegate

@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/providers.dart';
+import '../../core/update/update_checker.dart';
+import '../../core/update/version.dart';
 import '../../shared/format.dart';
 import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
 import 'settings_controller.dart';
+import '../update/update_controller.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -17,6 +20,7 @@ class SettingsPage extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final ctl = ref.read(settingsProvider.notifier);
     final exclusions = ref.watch(exclusionsProvider);
+    final update = ref.watch(updateControllerProvider);
     final theme = Theme.of(context);
     final c = context.colors;
 
@@ -114,6 +118,43 @@ class SettingsPage extends ConsumerWidget {
                 onSelectionChanged: (v) => ctl.setThemeMode(v.first),
               ),
             ),
+          ]),
+        ),
+        _Section(
+          title: l.setUpdates,
+          subtitle: l.setUpdateCurrent(appVersion),
+          trailing: OutlinedButton.icon(
+            onPressed: update.checking
+                ? null
+                : ref.read(updateControllerProvider.notifier).checkNow,
+            icon: const Icon(Icons.refresh, size: 18),
+            label: Text(update.checking ? l.setUpdateChecking : l.setUpdateCheck),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (update.result case final r?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: switch (r) {
+                  UpToDate() => Text(l.setUpdateUpToDate),
+                  UpdateFailed(:final message) => Text(l.setUpdateFailed(message),
+                      style: TextStyle(color: c.danger)),
+                  UpdateAvailable() => Row(children: [
+                      Expanded(child: Text(l.updateAvailable(r.version))),
+                      FilledButton(
+                        onPressed: () => openReleaseUrl(r.pageUrl),
+                        child: Text(l.updateOpen),
+                      ),
+                    ]),
+                },
+              ),
+            _Row(
+              label: l.setUpdateAuto,
+              child: Switch(
+                value: settings.autoUpdateCheck,
+                onChanged: ctl.setAutoUpdateCheck,
+              ),
+            ),
+            Text(l.setUpdatePrivacy, style: theme.textTheme.bodySmall),
           ]),
         ),
         _Section(

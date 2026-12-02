@@ -630,4 +630,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blockMissing => 'File no longer exists';
+
+  @override
+  String updateAvailable(String version) {
+    return 'New version $version is available.';
+  }
+
+  @override
+  String get updateOpen => 'Open download page';
+
+  @override
+  String get setUpdates => 'Updates';
+
+  @override
+  String setUpdateCurrent(String version) {
+    return 'Installed version: $version';
+  }
+
+  @override
+  String get setUpdateCheck => 'Check for updates';
+
+  @override
+  String get setUpdateChecking => 'Checking...';
+
+  @override
+  String get setUpdateUpToDate => 'You have the latest version.';
+
+  @override
+  String setUpdateFailed(String message) {
+    return 'Check failed: $message';
+  }
+
+  @override
+  String get setUpdateAuto => 'Check automatically at start-up';
+
+  @override
+  String get setUpdatePrivacy =>
+      'Only asks GitHub for the latest release info. No data is sent.';
 }

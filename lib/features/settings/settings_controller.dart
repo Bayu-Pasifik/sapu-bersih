@@ -16,6 +16,7 @@ class AppSettings {
     this.languageCode = 'id',
     this.downloadDays = 90,
     this.minSizeBytes = 1,
+    this.autoUpdateCheck = true,
   });
 
   final ThemeMode themeMode;
@@ -25,6 +26,9 @@ class AppSettings {
   final int downloadDays;
   final int minSizeBytes;
 
+  /// Ask GitHub for a newer release when the app starts.
+  final bool autoUpdateCheck;
+
   Locale get locale => Locale(languageCode);
 
   AppSettings copyWith({
@@ -32,12 +36,14 @@ class AppSettings {
     String? languageCode,
     int? downloadDays,
     int? minSizeBytes,
+    bool? autoUpdateCheck,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
         languageCode: languageCode ?? this.languageCode,
         downloadDays: downloadDays ?? this.downloadDays,
         minSizeBytes: minSizeBytes ?? this.minSizeBytes,
+        autoUpdateCheck: autoUpdateCheck ?? this.autoUpdateCheck,
       );
 }
 
@@ -45,6 +51,7 @@ const _kTheme = 'theme';
 const _kLang = 'language';
 const _kDays = 'download_days';
 const _kMinSize = 'min_size';
+const _kAutoUpdate = 'auto_update_check';
 
 final settingsProvider =
     NotifierProvider<SettingsController, AppSettings>(SettingsController.new);
@@ -64,6 +71,7 @@ class SettingsController extends Notifier<AppSettings> {
       languageCode: s[_kLang] == 'en' ? 'en' : 'id',
       downloadDays: days != null && days > 0 ? days : 90,
       minSizeBytes: minSize != null && minSize >= 1 ? minSize : 1,
+      autoUpdateCheck: s[_kAutoUpdate] != 'false',
     );
   }
 
@@ -81,6 +89,11 @@ class SettingsController extends Notifier<AppSettings> {
   void setDownloadDays(int days) {
     ref.read(databaseProvider).setSetting(_kDays, '$days');
     state = state.copyWith(downloadDays: days);
+  }
+
+  void setAutoUpdateCheck(bool value) {
+    ref.read(databaseProvider).setSetting(_kAutoUpdate, '$value');
+    state = state.copyWith(autoUpdateCheck: value);
   }
 
   void setMinSize(int bytes) {

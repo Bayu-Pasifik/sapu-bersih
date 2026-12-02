@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sapubersih/app.dart';
 import 'package:sapubersih/core/db/database.dart';
 import 'package:sapubersih/core/db/providers.dart';
+import 'package:sapubersih/core/update/update_checker.dart';
+import 'package:sapubersih/features/update/update_controller.dart';
 
 void main() {
   late AppDatabase db;
@@ -19,7 +21,11 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        updateCheckerProvider.overrideWithValue(
+            UpdateChecker(fetch: (_) async => (status: 404, body: '{}'))),
+      ],
       child: const SapuBersihApp(),
     ));
     await tester.pump();

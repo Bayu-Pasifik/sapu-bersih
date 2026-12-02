@@ -633,4 +633,41 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get blockMissing => 'File sudah tidak ada';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Versi baru $version tersedia.';
+  }
+
+  @override
+  String get updateOpen => 'Buka halaman unduhan';
+
+  @override
+  String get setUpdates => 'Pembaruan';
+
+  @override
+  String setUpdateCurrent(String version) {
+    return 'Versi terpasang: $version';
+  }
+
+  @override
+  String get setUpdateCheck => 'Cek versi baru';
+
+  @override
+  String get setUpdateChecking => 'Memeriksa...';
+
+  @override
+  String get setUpdateUpToDate => 'Sudah versi terbaru.';
+
+  @override
+  String setUpdateFailed(String message) {
+    return 'Gagal memeriksa: $message';
+  }
+
+  @override
+  String get setUpdateAuto => 'Cek otomatis saat aplikasi dibuka';
+
+  @override
+  String get setUpdatePrivacy =>
+      'Hanya meminta info rilis terbaru dari GitHub. Tidak ada data dikirim.';
 }

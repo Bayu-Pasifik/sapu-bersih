@@ -28,7 +28,7 @@ Aplikasi Windows untuk mencari file duplikat, sampah sistem, dan folder build pr
 | Dev projects | Finds regenerable folders, shows how to recreate them, respects git state |
 | Large files | Top 50 list and a clickable treemap |
 | History | Every simulation and clean, with the items |
-| Settings | Excluded folders, thresholds, language, theme, hash cache |
+| Settings | Excluded folders, thresholds, language, theme, hash cache, update check |
 
 Keyboard: `Ctrl+F` quick scan, `Ctrl+A` select all, `Delete` run the visible action (still asks first), `Esc` cancel a scan.
 

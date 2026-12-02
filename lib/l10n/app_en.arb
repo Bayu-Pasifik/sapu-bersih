@@ -191,5 +191,18 @@
   "blockDots": "Path contains ..",
   "blockLink": "Link points to a forbidden location",
   "blockOutside": "Path leaves the scanned folder",
-  "blockMissing": "File no longer exists"
+  "blockMissing": "File no longer exists",
+  "updateAvailable": "New version {version} is available.",
+  "@updateAvailable": {"placeholders": {"version": {"type": "String"}}},
+  "updateOpen": "Open download page",
+  "setUpdates": "Updates",
+  "setUpdateCurrent": "Installed version: {version}",
+  "@setUpdateCurrent": {"placeholders": {"version": {"type": "String"}}},
+  "setUpdateCheck": "Check for updates",
+  "setUpdateChecking": "Checking...",
+  "setUpdateUpToDate": "You have the latest version.",
+  "setUpdateFailed": "Check failed: {message}",
+  "@setUpdateFailed": {"placeholders": {"message": {"type": "String"}}},
+  "setUpdateAuto": "Check automatically at start-up",
+  "setUpdatePrivacy": "Only asks GitHub for the latest release info. No data is sent."
 }
