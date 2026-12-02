@@ -1,0 +1,20 @@
+# Changelog
+
+## 1.0.0 (unreleased)
+
+First version. See `docs/TASKS.md` for the task list this was built from.
+
+### Added
+- Duplicate finder with staged hashing (size, partial hash, full SHA-256), hash cache in SQLite, and auto-select by newest, oldest or shortest path.
+- Junk categories: user Temp, Chrome and Edge cache, thumbnails, crash dumps, Windows Temp and Update cache, Recycle Bin, old installers and downloads.
+- Dev project folders (`node_modules`, `build`, `.dart_tool`, `.gradle`, `target`, `__pycache__`, `.next`, `dist`) found only next to a project marker, skipped when git reports changes.
+- Large files list and clickable treemap.
+- Home with drive usage and one-click Quick Scan.
+- Safe cleaning: simulation by default, Recycle Bin via the Windows shell API, hard safety rules, confirmation with an extra step above 1 GB.
+- History of every run, excluded folders, thresholds, theme and language (Indonesian, English).
+- Keyboard shortcuts, visible focus ring, layouts checked at 150% text size.
+- Rotating log file and an error banner instead of a crash.
+- Installer (Inno Setup), portable ZIP, and CI/release workflows.
+
+### Performance
+- 100,000 files: walk 2.6 s, duplicate detection 11 s (concurrent hashing, small files skip the third stage).
