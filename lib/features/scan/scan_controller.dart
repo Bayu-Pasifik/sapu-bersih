@@ -216,6 +216,27 @@ class ScanController extends Notifier<ScanState> {
 
   void clearSelection() => state = state.copyWith(selected: const {});
 
+  /// Forgets files that were removed elsewhere (for example from the large
+  /// files page) so every list stays consistent.
+  void removeFiles(Set<String> paths) {
+    if (paths.isEmpty) return;
+    final groups = <DuplicateGroup>[];
+    for (final g in state.groups) {
+      final left = g.files.where((f) => !paths.contains(f.path)).toList();
+      if (left.length > 1) {
+        groups.add(DuplicateGroup(hash: g.hash, size: g.size, files: left));
+      }
+    }
+    state = state.copyWith(
+      files: state.files.where((f) => !paths.contains(f.path)).toList(),
+      groups: groups,
+      selected: state.selected.difference(paths),
+    );
+  }
+
+  /// Back to the folder picker, keeping the chosen folders.
+  void reset() => state = ScanState(roots: state.roots);
+
   /// Toggles one file. A group must always keep at least one copy.
   bool toggle(DuplicateGroup group, FileEntry file) {
     final next = {...state.selected};

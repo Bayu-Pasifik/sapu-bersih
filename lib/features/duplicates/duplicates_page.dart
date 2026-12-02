@@ -5,6 +5,7 @@ import '../../core/scanner/models.dart';
 import '../../shared/format.dart';
 import '../../shared/theme.dart';
 import '../scan/scan_controller.dart';
+import '../scan/scan_page.dart';
 import '../cleanup/cleanup_action_bar.dart';
 import '../cleanup/confirm_dialog.dart';
 
@@ -24,25 +25,9 @@ class DuplicatesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(scanControllerProvider);
-    final theme = Theme.of(context);
 
-    if (s.phase != ScanPhase.done || s.groups.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.copy_all_outlined, size: 48, color: context.colors.textMuted),
-            const SizedBox(height: 12),
-            Text(
-              s.phase == ScanPhase.done
-                  ? 'Tidak ada duplikat ditemukan.'
-                  : 'Pindai folder untuk mencari duplikat.',
-              style: theme.textTheme.titleMedium,
-            ),
-          ],
-        ),
-      );
-    }
+    // No results to browse yet: show the folder picker and scan controls.
+    if (s.phase != ScanPhase.done || s.groups.isEmpty) return const ScanPage();
 
     final selectedHash = ref.watch(_selectedGroupProvider);
     final group = s.groups.firstWhere(
@@ -123,6 +108,11 @@ class _Header extends ConsumerWidget {
               label: const Text('Pilih otomatis'),
             ),
           ),
+        ),
+        const SizedBox(width: 8),
+        OutlinedButton(
+          onPressed: ctl.reset,
+          child: const Text('Ubah folder / pindai ulang'),
         ),
         const SizedBox(width: 8),
         OutlinedButton(

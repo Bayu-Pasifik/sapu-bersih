@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../shared/format.dart';
 import '../../shared/theme.dart';
 import '../dev/dev_page.dart';
+import '../history/history_page.dart';
+import '../home/home_page.dart';
+import '../large/large_page.dart';
 import '../duplicates/duplicates_page.dart';
 import '../junk/junk_page.dart';
 import '../scan/scan_controller.dart';
-import '../scan/scan_page.dart';
+
 
 class Destination {
   const Destination(this.id, this.label, this.icon, this.builder);
@@ -19,18 +22,20 @@ class Destination {
 }
 
 final destinations = <Destination>[
-  Destination('scan', 'Pindai', Icons.search, (_) => const ScanPage()),
+  Destination('home', 'Beranda', Icons.home_outlined, (_) => const HomePage()),
   Destination(
       'duplicates', 'Duplikat', Icons.copy_all_outlined, (_) => const DuplicatesPage()),
   Destination('junk', 'Sampah', Icons.delete_sweep_outlined, (_) => const JunkPage()),
   Destination('dev', 'Proyek Dev', Icons.code, (_) => const DevPage()),
+  Destination('large', 'File Besar', Icons.pie_chart_outline, (_) => const LargePage()),
+  Destination('history', 'Riwayat', Icons.history, (_) => const HistoryPage()),
 ];
 
 final navProvider = NotifierProvider<NavController, String>(NavController.new);
 
 class NavController extends Notifier<String> {
   @override
-  String build() => 'scan';
+  String build() => 'home';
 
   void go(String id) => state = id;
 }

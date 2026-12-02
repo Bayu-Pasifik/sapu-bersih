@@ -17,8 +17,8 @@ void main() {
       overrides: [databaseProvider.overrideWithValue(db)],
       child: const SapuBersihApp(),
     ));
-    expect(find.text('Pindai folder'), findsOneWidget);
-    expect(find.text('Duplikat'), findsOneWidget);
-    expect(find.text('Belum ada folder. Tambah satu untuk mulai.'), findsOneWidget);
+    expect(find.text('Beranda'), findsWidgets);
+    expect(find.text('Pindai Cepat'), findsOneWidget);
+    expect(find.text('Duplikat'), findsWidgets);
   });
 }
