@@ -82,6 +82,10 @@ class LargeController extends Notifier<LargeState> {
 
   void clearSelection() => state = state.copyWith(selected: const {});
 
+  /// Ctrl+A: selects every file in the top list.
+  void selectAll() => state = state.copyWith(
+      selected: {for (final f in ref.read(topFilesProvider)) f.path});
+
   List<CleanItem> selectedItems() => [
         for (final f in ref.read(topFilesProvider))
           if (state.selected.contains(f.path))

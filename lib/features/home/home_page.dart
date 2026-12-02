@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/drives.dart';
 import '../../shared/format.dart';
+import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
 import '../dev/dev_controller.dart';
 import '../junk/junk_controller.dart';
@@ -22,8 +23,7 @@ List<String> defaultQuickRoots({Map<String, String>? env}) {
   ];
 }
 
-final quickScanRunningProvider =
-    NotifierProvider<_Flag, bool>(_Flag.new);
+final quickScanRunningProvider = NotifierProvider<_Flag, bool>(_Flag.new);
 
 class _Flag extends Notifier<bool> {
   @override
@@ -65,6 +65,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
     final c = context.colors;
     final running = ref.watch(quickScanRunningProvider);
@@ -79,10 +80,9 @@ class _HomePageState extends ConsumerState<HomePage> {
     return ListView(
       padding: const EdgeInsets.all(32),
       children: [
-        Text('Beranda', style: theme.textTheme.headlineLarge),
+        Text(l.homeTitle, style: theme.textTheme.headlineLarge),
         const SizedBox(height: 4),
-        Text('Hanya membaca saat memindai. Tidak ada file yang dihapus tanpa persetujuan Anda.',
-            style: theme.textTheme.bodySmall),
+        Text(l.homeSubtitle, style: theme.textTheme.bodySmall),
         const SizedBox(height: 24),
         if (_drives.isNotEmpty)
           Wrap(spacing: 12, runSpacing: 12, children: [
@@ -96,15 +96,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ? const SizedBox(
                     width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.bolt),
-            label: Text(scanning ? 'Memindai...' : 'Pindai Cepat'),
+            label: Text(scanning ? l.quickScanning : l.quickScan),
           ),
           const SizedBox(width: 16),
-          Expanded(
-            child: Text(
-              'Memeriksa sampah sistem, folder proyek dev, dan duplikat di folder pengguna.',
-              style: theme.textTheme.bodySmall,
-            ),
-          ),
+          Expanded(child: Text(l.quickScanHint, style: theme.textTheme.bodySmall)),
         ]),
         if (scan.phase == ScanPhase.scanning) ...[
           const SizedBox(height: 12),
@@ -112,43 +107,45 @@ class _HomePageState extends ConsumerState<HomePage> {
               value: scan.stage != 'walk' && scan.total > 0 ? scan.done / scan.total : null),
         ],
         const SizedBox(height: 24),
-        Text('Kategori', style: theme.textTheme.titleMedium),
+        Text(l.categoriesHeading, style: theme.textTheme.titleMedium),
         const SizedBox(height: 12),
         Wrap(spacing: 12, runSpacing: 12, children: [
           _CategoryCard(
             icon: Icons.copy_all_outlined,
-            title: 'Duplikat',
+            title: l.navDuplicates,
             value: dups,
-            detail: scan.phase == ScanPhase.done ? '${scan.groups.length} grup' : null,
+            detail: scan.phase == ScanPhase.done ? l.groupsCount(scan.groups.length) : null,
             onTap: () => ref.read(navProvider.notifier).go('duplicates'),
           ),
           _CategoryCard(
             icon: Icons.delete_sweep_outlined,
-            title: 'Sampah sistem',
-            value: junk.scanned ? formatBytes(junk.totalBytes - (downloads?.totalBytes ?? 0)) : null,
+            title: l.junkTitle,
+            value: junk.scanned
+                ? formatBytes(junk.totalBytes - (downloads?.totalBytes ?? 0))
+                : null,
             onTap: () => ref.read(navProvider.notifier).go('junk'),
           ),
           _CategoryCard(
             icon: Icons.code,
-            title: 'Proyek dev',
+            title: l.devTitle,
             value: dev.scanned ? formatBytes(dev.totalBytes) : null,
-            detail: dev.scanned ? '${dev.folders.length} folder' : null,
+            detail: dev.scanned ? l.foldersCount(dev.folders.length) : null,
             onTap: () => ref.read(navProvider.notifier).go('dev'),
           ),
           _CategoryCard(
             icon: Icons.download_outlined,
-            title: 'Unduhan lama',
+            title: l.catDownloads,
             value: downloads == null ? null : formatBytes(downloads.totalBytes),
-            detail: downloads == null ? null : '${downloads.items.length} file',
+            detail: downloads == null ? null : l.filesCount(downloads.items.length),
             onTap: () => ref.read(navProvider.notifier).go('junk'),
           ),
           _CategoryCard(
             icon: Icons.pie_chart_outline,
-            title: 'File besar',
+            title: l.largeTitle,
             value: scan.phase == ScanPhase.done && scan.files.isNotEmpty
                 ? formatBytes(scan.files.fold<int>(0, (a, f) => a + f.size))
                 : null,
-            detail: scan.phase == ScanPhase.done ? '${scan.files.length} file' : null,
+            detail: scan.phase == ScanPhase.done ? l.filesCount(scan.files.length) : null,
             onTap: () => ref.read(navProvider.notifier).go('large'),
           ),
         ]),
@@ -157,8 +154,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           Row(children: [
             Icon(Icons.info_outline, size: 16, color: c.warning),
             const SizedBox(width: 6),
-            Text('${scan.skipped.length} folder dilewati (akses ditolak).',
-                style: theme.textTheme.bodySmall),
+            Text(l.scanSkipped(scan.skipped.length), style: theme.textTheme.bodySmall),
           ]),
         ],
       ],
@@ -173,6 +169,7 @@ class _DriveCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final c = context.colors;
     final nearlyFull = drive.usedFraction > 0.9;
     return SizedBox(
@@ -184,7 +181,7 @@ class _DriveCard extends StatelessWidget {
             Row(children: [
               Icon(Icons.storage_outlined, size: 20, color: c.textMuted),
               const SizedBox(width: 8),
-              Text('Drive ${drive.letter}:', style: Theme.of(context).textTheme.titleMedium),
+              Text(l.driveName(drive.letter), style: Theme.of(context).textTheme.titleMedium),
             ]),
             const SizedBox(height: 12),
             ClipRRect(
@@ -197,7 +194,7 @@ class _DriveCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text('${formatBytes(drive.free)} bebas dari ${formatBytes(drive.total)}',
+            Text(l.driveFree(formatBytes(drive.free), formatBytes(drive.total)),
                 style: Theme.of(context).textTheme.bodySmall),
           ]),
         ),
@@ -223,6 +220,7 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final c = context.colors;
     final theme = Theme.of(context);
     return SizedBox(
@@ -238,7 +236,7 @@ class _CategoryCard extends StatelessWidget {
               const SizedBox(height: 12),
               Text(title, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 4),
-              Text(value ?? 'Belum dipindai',
+              Text(value ?? l.notScanned,
                   style: value == null
                       ? theme.textTheme.bodySmall
                       : theme.textTheme.titleLarge),

@@ -2,18 +2,25 @@
 // window_manager 0.7 keeps the 0.5-style API in legacy.dart; same as rename-peek.
 
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/legacy.dart';
 
 import 'app.dart';
+import 'core/app_log.dart';
 import 'core/app_paths.dart';
 import 'core/db/database.dart';
 import 'core/db/providers.dart';
+import 'core/error_state.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final log = AppLog(logDir());
+  AppLog.instance = log;
+  log.info('Aplikasi dimulai');
+
   if (Platform.isWindows) {
     await windowManager.ensureInitialized();
     const options = WindowOptions(
@@ -27,9 +34,25 @@ Future<void> main() async {
       await windowManager.focus();
     });
   }
+
   final db = AppDatabase.open(databasePath());
-  runApp(ProviderScope(
+  final container = ProviderContainer(
     overrides: [databaseProvider.overrideWithValue(db)],
+  );
+
+  // Every uncaught error is logged and surfaced as a banner instead of a crash.
+  FlutterError.onError = (details) {
+    log.error(details.exception, details.stack);
+    container.read(lastErrorProvider.notifier).report(details.exception);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    log.error(error, stack);
+    container.read(lastErrorProvider.notifier).report(error);
+    return true;
+  };
+
+  runApp(UncontrolledProviderScope(
+    container: container,
     child: const SapuBersihApp(),
   ));
 }

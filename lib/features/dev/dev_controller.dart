@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/cleaner/cleaner_service.dart';
+import '../../core/cleaner/safety_rules.dart';
 import '../../core/dev/dev_folder_detector.dart';
 import '../../core/db/providers.dart';
 import '../cleanup/cleanup_common.dart';
@@ -18,6 +19,8 @@ class DevState {
     this.report,
     this.cleaning = false,
     this.error,
+    this.blockedPath,
+    this.blockedCode,
   });
 
   final List<String> roots;
@@ -28,6 +31,8 @@ class DevState {
   final CleanReport? report;
   final bool cleaning;
   final String? error;
+  final String? blockedPath;
+  final BlockCode? blockedCode;
 
   int get totalBytes => folders.where((f) => f.removable).fold(0, (a, f) => a + f.size);
 
@@ -45,6 +50,8 @@ class DevState {
     bool clearReport = false,
     bool? cleaning,
     String? error,
+    String? blockedPath,
+    BlockCode? blockedCode,
   }) =>
       DevState(
         roots: roots ?? this.roots,
@@ -55,6 +62,8 @@ class DevState {
         report: clearReport ? null : (report ?? this.report),
         cleaning: cleaning ?? this.cleaning,
         error: error,
+        blockedPath: blockedPath,
+        blockedCode: blockedCode,
       );
 }
 
@@ -72,7 +81,7 @@ class DevController extends Notifier<DevState> {
     if (state.roots.contains(path)) return;
     final v = ref.read(safetyRulesProvider).check(path);
     if (!v.allowed) {
-      state = state.copyWith(error: '$path: ${v.reason}');
+      state = state.copyWith(blockedPath: path, blockedCode: v.code);
       return;
     }
     state = state.copyWith(roots: [...state.roots, path]);

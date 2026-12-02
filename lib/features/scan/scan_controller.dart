@@ -26,6 +26,8 @@ class ScanState {
     this.groups = const [],
     this.skipped = const [],
     this.error,
+    this.blockedPath,
+    this.blockedCode,
     this.selected = const {},
     this.lastReport,
     this.cleaning = false,
@@ -42,6 +44,10 @@ class ScanState {
   final List<DuplicateGroup> groups;
   final List<String> skipped;
   final String? error;
+
+  /// A folder the user tried to add but the safety rules refused.
+  final String? blockedPath;
+  final BlockCode? blockedCode;
 
   /// Paths of duplicate files marked for removal.
   final Set<String> selected;
@@ -72,6 +78,8 @@ class ScanState {
     List<DuplicateGroup>? groups,
     List<String>? skipped,
     String? error,
+    String? blockedPath,
+    BlockCode? blockedCode,
     Set<String>? selected,
     CleanReport? lastReport,
     bool clearReport = false,
@@ -89,6 +97,8 @@ class ScanState {
         groups: groups ?? this.groups,
         skipped: skipped ?? this.skipped,
         error: error,
+        blockedPath: blockedPath,
+        blockedCode: blockedCode,
         selected: selected ?? this.selected,
         lastReport: clearReport ? null : (lastReport ?? this.lastReport),
         cleaning: cleaning ?? this.cleaning,
@@ -131,7 +141,7 @@ class ScanController extends Notifier<ScanState> {
     if (state.roots.contains(path)) return;
     final verdict = ref.read(safetyRulesProvider).check(path);
     if (!verdict.allowed) {
-      state = state.copyWith(error: '$path: ${verdict.reason}');
+      state = state.copyWith(blockedPath: path, blockedCode: verdict.code);
       return;
     }
     state = state.copyWith(roots: [...state.roots, path]);

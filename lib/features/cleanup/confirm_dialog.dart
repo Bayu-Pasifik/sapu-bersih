@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/cleaner/cleaner_service.dart';
 import '../../shared/format.dart';
+import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
 import 'cleanup_common.dart';
 
@@ -30,10 +31,11 @@ Future<CleanReport?> confirmAndClean(
   if (ok != true) return null;
   final report = await run();
   if (!context.mounted) return report;
+  final l = context.l10n;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
     content: Text(
-        '${report.processed.length} item diproses (${formatBytes(report.bytes)}).'
-        '${report.failed.isEmpty ? '' : ' ${report.failed.length} gagal.'}'),
+        '${l.confirmDone(report.processed.length, formatBytes(report.bytes))}'
+        '${report.failed.isEmpty ? '' : l.confirmFailedSuffix(report.failed.length)}'),
   ));
   return report;
 }
@@ -57,12 +59,14 @@ class _ConfirmCleanDialogState extends State<ConfirmCleanDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final c = context.colors;
     final canConfirm = !_big || _reviewed;
+    final size = formatBytes(_total);
     return AlertDialog(
       title: Text(_permanent == 0
-          ? 'Pindahkan ${widget.items.length} item ke Recycle Bin?'
-          : 'Bersihkan ${widget.items.length} item?'),
+          ? l.confirmTitleBin(widget.items.length)
+          : l.confirmTitleClean(widget.items.length)),
       content: SizedBox(
         width: 520,
         child: Column(
@@ -70,12 +74,12 @@ class _ConfirmCleanDialogState extends State<ConfirmCleanDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(_permanent == 0
-                ? 'Total ${formatBytes(_total)}. Anda dapat memulihkannya dari Recycle Bin.'
-                : 'Total ${formatBytes(_total)}. $_permanent item adalah cache yang dihapus langsung (dibuat ulang otomatis oleh program). Sisanya masuk Recycle Bin.'),
+                ? l.confirmBodyBin(size)
+                : l.confirmBodyMixed(size, _permanent)),
             const SizedBox(height: 12),
             TextButton(
               onPressed: () => setState(() => _showList = !_showList),
-              child: Text(_showList ? 'Sembunyikan daftar' : 'Lihat daftar'),
+              child: Text(_showList ? l.confirmHideList : l.confirmShowList),
             ),
             if (_showList)
               Container(
@@ -98,8 +102,8 @@ class _ConfirmCleanDialogState extends State<ConfirmCleanDialog> {
                 controlAffinity: ListTileControlAffinity.leading,
                 value: _reviewed,
                 onChanged: (v) => setState(() => _reviewed = v ?? false),
-                title: const Text('Saya sudah meninjau daftar'),
-                subtitle: Text('Total di atas 1 GB, jadi perlu konfirmasi tambahan.',
+                title: Text(l.confirmReviewed),
+                subtitle: Text(l.confirmReviewedHint,
                     style: Theme.of(context).textTheme.bodySmall),
               ),
           ],
@@ -108,10 +112,10 @@ class _ConfirmCleanDialogState extends State<ConfirmCleanDialog> {
       actions: [
         OutlinedButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal')),
+            child: Text(l.actionCancel)),
         FilledButton(
           onPressed: canConfirm ? () => Navigator.pop(context, true) : null,
-          child: const Text('Pindahkan'),
+          child: Text(l.confirmMove),
         ),
       ],
     );

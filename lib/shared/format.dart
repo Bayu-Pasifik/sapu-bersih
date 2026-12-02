@@ -1,5 +1,9 @@
 /// Formats a byte count as `3,4 GB` style text (decimal comma, Indonesian).
-String formatBytes(int bytes, {String decimalSeparator = ','}) {
+/// Decimal separator used by [formatBytes]; set from the chosen language.
+String decimalSeparator = ',';
+
+String formatBytes(int bytes, {String? separator}) {
+  final sep = separator ?? decimalSeparator;
   if (bytes < 1024) return '$bytes B';
   const units = ['KB', 'MB', 'GB', 'TB'];
   var value = bytes / 1024;
@@ -10,7 +14,7 @@ String formatBytes(int bytes, {String decimalSeparator = ','}) {
   }
   final text = value >= 100
       ? value.toStringAsFixed(0)
-      : value.toStringAsFixed(1).replaceAll('.', decimalSeparator);
+      : value.toStringAsFixed(1).replaceAll('.', sep);
   return '$text ${units[i]}';
 }
 

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sapubersih/core/cleaner/safety_rules.dart';
 import 'package:sapubersih/core/db/database.dart';
 import 'package:sapubersih/core/db/providers.dart';
 import 'package:sapubersih/features/scan/scan_controller.dart';
@@ -74,6 +75,6 @@ void main() {
     final scan = c.read(scanControllerProvider.notifier);
     scan.addRoot(r'D:\Foto\2024');
     expect(c.read(scanControllerProvider).roots, isEmpty);
-    expect(c.read(scanControllerProvider).error, contains('pengecualian'));
+    expect(c.read(scanControllerProvider).blockedCode, BlockCode.excluded);
   });
 }

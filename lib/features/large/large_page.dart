@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/format.dart';
+import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
 import '../../shared/treemap_widget.dart';
 import '../cleanup/cleanup_action_bar.dart';
+import '../cleanup/cleanup_common.dart';
 import '../cleanup/confirm_dialog.dart';
 import '../scan/scan_controller.dart';
 import 'large_controller.dart';
@@ -16,19 +18,21 @@ class LargePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final scan = ref.watch(scanControllerProvider);
     final s = ref.watch(largeControllerProvider);
     final ctl = ref.read(largeControllerProvider.notifier);
     final theme = Theme.of(context);
     final c = context.colors;
 
+    ref.listen(selectAllTickProvider, (_, _) => ctl.selectAll());
+
     if (scan.phase != ScanPhase.done || scan.files.isEmpty) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.pie_chart_outline, size: 48, color: c.textMuted),
           const SizedBox(height: 12),
-          Text('Pindai folder dulu untuk melihat file terbesar.',
-              style: theme.textTheme.titleMedium),
+          Text(l.largeEmpty, style: theme.textTheme.titleMedium),
         ]),
       );
     }
@@ -41,17 +45,18 @@ class LargePage extends ConsumerWidget {
             border: Border(bottom: BorderSide(color: c.border)),
           ),
           child: Row(children: [
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('File besar', style: theme.textTheme.titleLarge),
-              Text('${scan.files.length} file dari ${scan.roots.length} folder',
-                  style: theme.textTheme.bodySmall),
-            ]),
-            const Spacer(),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.largeTitle, style: theme.textTheme.titleLarge),
+                Text(l.largeSubtitle(scan.files.length, scan.roots.length),
+                    style: theme.textTheme.bodySmall),
+              ]),
+            ),
             SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, icon: Icon(Icons.list), label: Text('Daftar')),
+              segments: [
+                ButtonSegment(value: false, icon: const Icon(Icons.list), label: Text(l.viewList)),
                 ButtonSegment(
-                    value: true, icon: Icon(Icons.grid_view), label: Text('Treemap')),
+                    value: true, icon: const Icon(Icons.grid_view), label: Text(l.viewTreemap)),
               ],
               selected: {s.showTreemap},
               onSelectionChanged: (v) => ctl.setView(treemap: v.first),
@@ -65,6 +70,7 @@ class LargePage extends ConsumerWidget {
             bytes: ctl.selectedBytes,
             busy: s.cleaning,
             report: s.report,
+            noun: l.nounFile,
             onRun: () => confirmAndClean(
               context,
               ref,
@@ -82,6 +88,7 @@ class _ListView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final files = ref.watch(topFilesProvider);
     final s = ref.watch(largeControllerProvider);
     final ctl = ref.read(largeControllerProvider.notifier);
@@ -105,14 +112,13 @@ class _ListView extends ConsumerWidget {
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(f.name, style: const TextStyle(fontWeight: FontWeight.w600)),
             subtitle: Text(
-                '${shortenPath(f.folder, max: 80)} · diubah ${formatDate(f.mtime)}',
+                '${shortenPath(f.folder, max: 80)} · ${formatDate(f.mtime)}',
                 style: monoStyle(context).copyWith(fontSize: 12, color: c.textMuted)),
             secondary: Row(mainAxisSize: MainAxisSize.min, children: [
               IconButton(
-                tooltip: 'Tampilkan di Explorer',
+                tooltip: l.showInExplorer,
                 icon: const Icon(Icons.folder_open, size: 20),
-                onPressed: () =>
-                    Process.run('explorer.exe', ['/select,', f.path]),
+                onPressed: () => Process.run('explorer.exe', ['/select,', f.path]),
               ),
               const SizedBox(width: 4),
               Text(formatBytes(f.size),
@@ -132,6 +138,7 @@ class _TreemapView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final tree = ref.watch(folderTreeProvider);
     final s = ref.watch(largeControllerProvider);
     final ctl = ref.read(largeControllerProvider.notifier);
@@ -144,7 +151,7 @@ class _TreemapView extends ConsumerWidget {
         Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
           TextButton(
               onPressed: s.trail.isEmpty ? null : () => ctl.goTo(-1),
-              child: Text('Semua (${formatBytes(tree.size)})')),
+              child: Text(l.treeAll(formatBytes(tree.size)))),
           for (var i = 0; i < s.trail.length; i++) ...[
             const Icon(Icons.chevron_right, size: 16),
             TextButton(

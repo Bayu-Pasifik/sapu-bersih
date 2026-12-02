@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/dev/dev_folder_detector.dart';
 import '../../shared/format.dart';
+import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
 import '../cleanup/cleanup_action_bar.dart';
+import '../cleanup/cleanup_common.dart';
 import '../cleanup/confirm_dialog.dart';
 import 'dev_controller.dart';
 
@@ -14,10 +16,13 @@ class DevPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final s = ref.watch(devControllerProvider);
     final ctl = ref.read(devControllerProvider.notifier);
     final theme = Theme.of(context);
     final c = context.colors;
+
+    ref.listen(selectAllTickProvider, (_, _) => ctl.selectAllSafe());
 
     return Column(
       children: [
@@ -28,32 +33,32 @@ class DevPage extends ConsumerWidget {
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Proyek dev', style: theme.textTheme.titleLarge),
-                Text(
-                  s.scanned
-                      ? '${s.folders.length} folder, ${formatBytes(s.totalBytes)} aman dibersihkan'
-                      : 'node_modules, build, .dart_tool, target, dan sejenisnya',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ]),
-              const Spacer(),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(l.devTitle, style: theme.textTheme.titleLarge),
+                  Text(
+                    s.scanned
+                        ? l.devSubtitleScanned(s.folders.length, formatBytes(s.totalBytes))
+                        : l.devSubtitleIdle,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ]),
+              ),
               OutlinedButton.icon(
                 onPressed: s.scanning
                     ? null
                     : () async {
-                        final dir = await getDirectoryPath(
-                            confirmButtonText: 'Pilih folder proyek');
+                        final dir = await getDirectoryPath(confirmButtonText: l.devPickConfirm);
                         if (dir != null) ctl.addRoot(dir);
                       },
                 icon: const Icon(Icons.create_new_folder_outlined, size: 18),
-                label: const Text('Tambah folder'),
+                label: Text(l.actionAddFolder),
               ),
               const SizedBox(width: 8),
               FilledButton.icon(
                 onPressed: s.scanning || s.roots.isEmpty ? null : ctl.scan,
                 icon: const Icon(Icons.search, size: 18),
-                label: Text(s.scanned ? 'Pindai ulang' : 'Pindai'),
+                label: Text(s.scanned ? l.actionRescan : l.actionScan),
               ),
             ]),
             const SizedBox(height: 8),
@@ -61,12 +66,18 @@ class DevPage extends ConsumerWidget {
               for (final r in s.roots)
                 InputChip(
                   label: Text(r, style: monoStyle(context).copyWith(fontSize: 12)),
+                  deleteButtonTooltipMessage: l.actionRemoveFromList,
                   onDeleted: s.scanning ? null : () => ctl.removeRoot(r),
                 ),
               if (s.roots.isEmpty)
-                Text('Tambah folder tempat proyek Anda berada.',
-                    style: theme.textTheme.bodySmall),
+                Text(l.devAddRootsHint, style: theme.textTheme.bodySmall),
             ]),
+            if (s.blockedPath != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text('${s.blockedPath}: ${l.blockReason(s.blockedCode)}',
+                    style: TextStyle(color: c.danger)),
+              ),
             if (s.error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -78,14 +89,11 @@ class DevPage extends ConsumerWidget {
         Expanded(
           child: !s.scanned
               ? Center(
-                  child: Text(
-                      s.scanning ? 'Memindai proyek...' : 'Tekan Pindai untuk mencari folder build.',
+                  child: Text(s.scanning ? l.devScanning : l.devPressScan,
                       style: theme.textTheme.bodySmall),
                 )
               : s.folders.isEmpty
-                  ? Center(
-                      child: Text('Tidak ada folder yang perlu dibersihkan di sini.',
-                          style: theme.textTheme.bodySmall))
+                  ? Center(child: Text(l.devNothing, style: theme.textTheme.bodySmall))
                   : _Table(state: s, ctl: ctl),
         ),
         CleanupActionBar(
@@ -93,7 +101,7 @@ class DevPage extends ConsumerWidget {
           bytes: s.selectedBytes,
           busy: s.cleaning || s.scanning,
           report: s.report,
-          noun: 'folder',
+          noun: l.nounFolder,
           onRun: () => confirmAndClean(
             context,
             ref,
@@ -114,15 +122,16 @@ class _Table extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final c = context.colors;
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
         child: Row(children: [
-          TextButton(onPressed: ctl.selectAllSafe, child: const Text('Pilih semua yang aman')),
+          TextButton(onPressed: ctl.selectAllSafe, child: Text(l.devSelectSafe)),
           TextButton(
               onPressed: state.selected.isEmpty ? null : ctl.clearSelection,
-              child: const Text('Kosongkan')),
+              child: Text(l.actionClear)),
         ]),
       ),
       Expanded(
@@ -145,20 +154,23 @@ class _Table extends StatelessWidget {
                   value: selected,
                   onChanged: f.removable ? (_) => ctl.toggle(f) : null,
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: Row(children: [
-                    Flexible(
-                        child: Text('${f.projectName}  ›  ${f.path.split(r'\').last}',
-                            style: const TextStyle(fontWeight: FontWeight.w600))),
-                    const SizedBox(width: 8),
-                    _Chip(text: f.kind, color: c.textMuted),
-                    if (f.status == DevStatus.dirty)
-                      _Chip(text: 'Ada perubahan belum commit', color: c.warning),
-                    if (f.status == DevStatus.unknown)
-                      _Chip(text: 'Status git tidak diketahui', color: c.warning),
-                  ]),
+                  title: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      Text('${f.projectName}  ›  ${f.path.split(r'\').last}',
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      _Chip(text: f.kind, color: c.textMuted),
+                      if (f.status == DevStatus.dirty)
+                        _Chip(text: l.devDirty, color: c.warning),
+                      if (f.status == DevStatus.unknown)
+                        _Chip(text: l.devUnknown, color: c.warning),
+                    ],
+                  ),
                   subtitle: Text(
                     '${shortenPath(f.path, max: 80)}\n'
-                    'Dibuat ulang dengan: ${f.hint} · diubah ${formatDate(f.modified)}',
+                    '${l.devRegenerate(f.hint, formatDate(f.modified))}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   isThreeLine: true,
@@ -184,7 +196,6 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(right: 6),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.14),

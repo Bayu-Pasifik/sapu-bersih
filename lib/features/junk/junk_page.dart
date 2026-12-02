@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/junk/junk_scanner.dart';
 import '../../shared/format.dart';
+import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
 import '../cleanup/cleanup_action_bar.dart';
+import '../cleanup/cleanup_common.dart';
 import '../cleanup/confirm_dialog.dart';
+import '../settings/settings_controller.dart';
 import 'junk_controller.dart';
 
 class JunkPage extends ConsumerWidget {
@@ -13,10 +16,14 @@ class JunkPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final s = ref.watch(junkControllerProvider);
+    final days = ref.watch(settingsProvider.select((x) => x.downloadDays));
     final ctl = ref.read(junkControllerProvider.notifier);
     final theme = Theme.of(context);
     final c = context.colors;
+
+    ref.listen(selectAllTickProvider, (_, _) => ctl.selectAll());
 
     return Column(
       children: [
@@ -26,20 +33,21 @@ class JunkPage extends ConsumerWidget {
             border: Border(bottom: BorderSide(color: c.border)),
           ),
           child: Row(children: [
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Sampah sistem', style: theme.textTheme.titleLarge),
-              Text(
-                s.scanned
-                    ? '${formatBytes(s.totalBytes)} dapat dibersihkan'
-                    : 'Cache, file sementara, dan installer lama',
-                style: theme.textTheme.bodySmall,
-              ),
-            ]),
-            const Spacer(),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.junkTitle, style: theme.textTheme.titleLarge),
+                Text(
+                  s.scanned
+                      ? l.junkSubtitleScanned(formatBytes(s.totalBytes))
+                      : l.junkSubtitleIdle,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ]),
+            ),
             FilledButton.icon(
               onPressed: s.scanning ? null : ctl.scan,
               icon: const Icon(Icons.search, size: 18),
-              label: Text(s.scanned ? 'Pindai ulang' : 'Pindai'),
+              label: Text(s.scanned ? l.actionRescan : l.actionScan),
             ),
           ]),
         ),
@@ -47,8 +55,7 @@ class JunkPage extends ConsumerWidget {
         Expanded(
           child: !s.scanned
               ? Center(
-                  child: Text(
-                      s.scanning ? 'Memindai...' : 'Tekan Pindai untuk mencari sampah.',
+                  child: Text(s.scanning ? l.junkScanning : l.junkPressScan,
                       style: theme.textTheme.bodySmall),
                 )
               : ListView(
@@ -57,6 +64,7 @@ class JunkPage extends ConsumerWidget {
                     for (final f in s.findings)
                       _CategoryRow(
                         finding: f,
+                        downloadDays: days,
                         selected: s.selected.contains(f.spec.id),
                         onToggle: () => ctl.toggle(f.spec.id),
                       ),
@@ -68,7 +76,7 @@ class JunkPage extends ConsumerWidget {
           bytes: s.selectedBytes,
           busy: s.cleaning || s.scanning,
           report: s.report,
-          noun: 'kategori',
+          noun: l.nounCategory,
           onRun: () => confirmAndClean(
             context,
             ref,
@@ -84,18 +92,22 @@ class JunkPage extends ConsumerWidget {
 class _CategoryRow extends StatelessWidget {
   const _CategoryRow({
     required this.finding,
+    required this.downloadDays,
     required this.selected,
     required this.onToggle,
   });
 
   final JunkFinding finding;
+  final int downloadDays;
   final bool selected;
   final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final c = context.colors;
     final spec = finding.spec;
+    final (name, description) = l.junkCategory(spec.id, downloadDays: downloadDays);
     final empty = finding.totalBytes == 0 && spec.special == null;
     final irreversible = spec.special != null;
     return Opacity(
@@ -111,22 +123,30 @@ class _CategoryRow extends StatelessWidget {
           value: selected,
           onChanged: empty ? null : (_) => onToggle(),
           controlAffinity: ListTileControlAffinity.leading,
-          title: Row(children: [
-            Flexible(
-              child: Text(spec.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-            ),
-            const SizedBox(width: 8),
-            if (spec.needsAdmin)
-              _Badge(icon: Icons.shield_outlined, text: 'Perlu admin', color: c.warning),
-            if (irreversible)
-              _Badge(icon: Icons.warning_amber_rounded, text: 'Permanen', color: c.danger),
-            if (!spec.permanent && !irreversible)
-              _Badge(icon: Icons.restore_from_trash_outlined, text: 'Recycle Bin', color: c.safe),
-            if (spec.permanent && !spec.needsAdmin && !irreversible)
-              _Badge(icon: Icons.check_circle_outline, text: 'Aman', color: c.safe),
-          ]),
+          title: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+              if (spec.needsAdmin)
+                _Badge(icon: Icons.shield_outlined, text: l.badgeAdmin, color: c.warning),
+              if (irreversible)
+                _Badge(
+                    icon: Icons.warning_amber_rounded,
+                    text: l.badgePermanent,
+                    color: c.danger),
+              if (!spec.permanent && !irreversible)
+                _Badge(
+                    icon: Icons.restore_from_trash_outlined,
+                    text: l.badgeRecycle,
+                    color: c.safe),
+              if (spec.permanent && !spec.needsAdmin && !irreversible)
+                _Badge(icon: Icons.check_circle_outline, text: l.badgeSafe, color: c.safe),
+            ],
+          ),
           subtitle: Text(
-            empty ? '${spec.description}\nTidak ada yang perlu dibersihkan.' : spec.description,
+            empty ? '$description\n${l.junkNothing}' : description,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           secondary: Text(
@@ -150,7 +170,6 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(right: 6),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.14),

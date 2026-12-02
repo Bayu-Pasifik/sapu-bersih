@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/providers.dart';
 import '../../shared/format.dart';
+import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
 import 'settings_controller.dart';
 
@@ -12,6 +13,7 @@ class SettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final settings = ref.watch(settingsProvider);
     final ctl = ref.read(settingsProvider.notifier);
     final exclusions = ref.watch(exclusionsProvider);
@@ -21,21 +23,21 @@ class SettingsPage extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(32),
       children: [
-        Text('Pengaturan', style: theme.textTheme.headlineLarge),
+        Text(l.setTitle, style: theme.textTheme.headlineLarge),
         const SizedBox(height: 24),
         _Section(
-          title: 'Pengecualian folder',
-          subtitle: 'Folder di daftar ini tidak pernah dipindai atau dibersihkan.',
+          title: l.setExclTitle,
+          subtitle: l.setExclSub,
           trailing: OutlinedButton.icon(
             onPressed: () async {
-              final dir = await getDirectoryPath(confirmButtonText: 'Kecualikan folder');
+              final dir = await getDirectoryPath(confirmButtonText: l.setExclPick);
               if (dir != null) ref.read(exclusionsProvider.notifier).add(dir);
             },
             icon: const Icon(Icons.add, size: 18),
-            label: const Text('Tambah'),
+            label: Text(l.actionAdd),
           ),
           child: exclusions.isEmpty
-              ? Text('Belum ada pengecualian.', style: theme.textTheme.bodySmall)
+              ? Text(l.setExclNone, style: theme.textTheme.bodySmall)
               : Column(children: [
                   for (final e in exclusions)
                     ListTile(
@@ -43,7 +45,7 @@ class SettingsPage extends ConsumerWidget {
                       leading: Icon(Icons.block, size: 18, color: c.textMuted),
                       title: Text(e, style: monoStyle(context)),
                       trailing: IconButton(
-                        tooltip: 'Hapus pengecualian',
+                        tooltip: l.setExclRemove,
                         icon: const Icon(Icons.close, size: 18),
                         onPressed: () => ref.read(exclusionsProvider.notifier).remove(e),
                       ),
@@ -51,17 +53,17 @@ class SettingsPage extends ConsumerWidget {
                 ]),
         ),
         _Section(
-          title: 'Ambang pemindaian',
+          title: l.setThresholds,
           child: Column(children: [
             _Row(
-              label: 'Unduhan dianggap lama setelah',
+              label: l.setDownloadAge,
               child: DropdownButton<int>(
                 value: downloadDayOptions.contains(settings.downloadDays)
                     ? settings.downloadDays
                     : null,
                 items: [
                   for (final d in downloadDayOptions)
-                    DropdownMenuItem(value: d, child: Text('$d hari')),
+                    DropdownMenuItem(value: d, child: Text(l.setDays(d))),
                 ],
                 onChanged: (v) {
                   if (v != null) ctl.setDownloadDays(v);
@@ -69,7 +71,7 @@ class SettingsPage extends ConsumerWidget {
               ),
             ),
             _Row(
-              label: 'Abaikan file lebih kecil dari',
+              label: l.setMinSize,
               child: DropdownButton<int>(
                 value: minSizeOptions.contains(settings.minSizeBytes)
                     ? settings.minSizeBytes
@@ -77,7 +79,7 @@ class SettingsPage extends ConsumerWidget {
                 items: [
                   for (final b in minSizeOptions)
                     DropdownMenuItem(
-                        value: b, child: Text(b == 1 ? 'Tidak ada batas' : formatBytes(b))),
+                        value: b, child: Text(b == 1 ? l.setNoLimit : formatBytes(b))),
                 ],
                 onChanged: (v) {
                   if (v != null) ctl.setMinSize(v);
@@ -87,10 +89,10 @@ class SettingsPage extends ConsumerWidget {
           ]),
         ),
         _Section(
-          title: 'Tampilan',
+          title: l.setDisplay,
           child: Column(children: [
             _Row(
-              label: 'Bahasa',
+              label: l.setLanguage,
               child: SegmentedButton<String>(
                 segments: const [
                   ButtonSegment(value: 'id', label: Text('Indonesia')),
@@ -101,12 +103,12 @@ class SettingsPage extends ConsumerWidget {
               ),
             ),
             _Row(
-              label: 'Tema',
+              label: l.setTheme,
               child: SegmentedButton<ThemeMode>(
-                segments: const [
-                  ButtonSegment(value: ThemeMode.system, label: Text('Sistem')),
-                  ButtonSegment(value: ThemeMode.light, label: Text('Terang')),
-                  ButtonSegment(value: ThemeMode.dark, label: Text('Gelap')),
+                segments: [
+                  ButtonSegment(value: ThemeMode.system, label: Text(l.themeSystem)),
+                  ButtonSegment(value: ThemeMode.light, label: Text(l.themeLight)),
+                  ButtonSegment(value: ThemeMode.dark, label: Text(l.themeDark)),
                 ],
                 selected: {settings.themeMode},
                 onSelectionChanged: (v) => ctl.setThemeMode(v.first),
@@ -115,18 +117,18 @@ class SettingsPage extends ConsumerWidget {
           ]),
         ),
         _Section(
-          title: 'Data',
+          title: l.setData,
           child: _Row(
-            label: 'Cache hash (mempercepat pemindaian ulang)',
+            label: l.setCacheLabel,
             child: OutlinedButton(
               onPressed: () {
                 final db = ref.read(databaseProvider);
                 final n = db.cacheCount;
                 db.clearHashCache();
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Cache hash dihapus ($n entri).')));
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(l.setCacheCleared(n))));
               },
-              child: const Text('Hapus cache hash'),
+              child: Text(l.setCacheClear),
             ),
           ),
         ),

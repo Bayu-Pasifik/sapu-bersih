@@ -111,21 +111,25 @@ ThemeData buildTheme(Brightness brightness) {
         side: BorderSide(color: c.border),
       ),
     ),
+    // 2 px ring in the primary colour on keyboard focus (DESIGN.md, accessibility).
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: c.primary,
         foregroundColor: c.primaryContrast,
         minimumSize: const Size(0, 36),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-      ),
+      ).copyWith(side: _focusRing(c, null)),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: c.text,
-        side: BorderSide(color: c.border),
         minimumSize: const Size(0, 36),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-      ),
+      ).copyWith(side: _focusRing(c, BorderSide(color: c.border))),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: c.primary)
+          .copyWith(side: _focusRing(c, null)),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: c.surface,
@@ -143,3 +147,11 @@ TextStyle monoStyle(BuildContext context) => TextStyle(
       height: 18 / 13,
       color: context.colors.text,
     );
+
+WidgetStateProperty<BorderSide?> _focusRing(AppColors c, BorderSide? normal) =>
+    WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.focused)) {
+        return BorderSide(color: c.primary, width: 2);
+      }
+      return normal;
+    });

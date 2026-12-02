@@ -49,7 +49,7 @@ const devRules = <DevRule>[
       markers: ['build.gradle', 'build.gradle.kts'],
       hint: 'gradle build'),
   DevRule(folder: 'target', kind: 'Rust', markers: ['Cargo.toml'], hint: 'cargo build'),
-  DevRule(folder: '__pycache__', kind: 'Python', markers: ['*.py'], hint: 'dibuat otomatis'),
+  DevRule(folder: '__pycache__', kind: 'Python', markers: ['*.py'], hint: 'python main.py'),
 ];
 
 enum DevStatus {

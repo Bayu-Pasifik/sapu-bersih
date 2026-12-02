@@ -2,15 +2,22 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+/// Why a path was refused. The UI maps each code to a translated message.
+enum BlockCode { system, excluded, empty, relative, dots, link, outside, missing }
+
 /// Result of a safety check on a path.
 class SafetyVerdict {
   const SafetyVerdict.allowed()
       : allowed = true,
-        reason = null;
-  const SafetyVerdict.blocked(this.reason) : allowed = false;
+        reason = null,
+        code = null;
+  const SafetyVerdict.blocked(this.reason, this.code) : allowed = false;
 
   final bool allowed;
+
+  /// Indonesian text for logs and tests.
   final String? reason;
+  final BlockCode? code;
 
   @override
   String toString() => allowed ? 'allowed' : 'blocked: $reason';
@@ -94,13 +101,14 @@ class SafetyRules {
     if (!_inAllowList(n)) {
       for (final re in _blockedPatterns) {
         if (re.hasMatch(n)) {
-          return const SafetyVerdict.blocked('Folder sistem dilindungi');
+          return const SafetyVerdict.blocked('Folder sistem dilindungi', BlockCode.system);
         }
       }
     }
     for (final ex in _exclusions) {
       if (n == ex || n.startsWith('$ex\\')) {
-        return const SafetyVerdict.blocked('Folder ada di daftar pengecualian');
+        return const SafetyVerdict.blocked(
+            'Folder ada di daftar pengecualian', BlockCode.excluded);
       }
     }
     return const SafetyVerdict.allowed();
@@ -111,13 +119,13 @@ class SafetyRules {
   /// [scanRoot], when given, is the folder the user chose; a path that
   /// escapes it (through `..` or a link) is rejected.
   SafetyVerdict check(String path, {String? scanRoot}) {
-    if (path.trim().isEmpty) return const SafetyVerdict.blocked('Path kosong');
+    if (path.trim().isEmpty) return const SafetyVerdict.blocked('Path kosong', BlockCode.empty);
     if (!_win.isAbsolute(path)) {
-      return const SafetyVerdict.blocked('Path harus absolut');
+      return const SafetyVerdict.blocked('Path harus absolut', BlockCode.relative);
     }
     final segments = path.split(RegExp(r'[\\/]'));
     if (segments.contains('..')) {
-      return const SafetyVerdict.blocked('Path mengandung ..');
+      return const SafetyVerdict.blocked('Path mengandung ..', BlockCode.dots);
     }
     final n = normalize(path);
     final direct = _checkNormalized(n);
@@ -128,12 +136,13 @@ class SafetyRules {
       final viaLink = _checkNormalized(resolved);
       if (!viaLink.allowed) {
         return SafetyVerdict.blocked(
-            'Link menunjuk ke lokasi terlarang (${viaLink.reason})');
+            'Link menunjuk ke lokasi terlarang (${viaLink.reason})',
+            BlockCode.link);
       }
     }
     if (scanRoot != null && !isUnder(resolved, scanRoot)) {
       return const SafetyVerdict.blocked(
-          'Path keluar dari folder yang dipindai');
+          'Path keluar dari folder yang dipindai', BlockCode.outside);
     }
     return const SafetyVerdict.allowed();
   }

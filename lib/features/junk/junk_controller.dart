@@ -119,6 +119,17 @@ class JunkController extends Notifier<JunkState> {
   }
 
 
+  /// Ctrl+A: selects every category that is safe by default (not the
+  /// Recycle Bin, not the ones that need admin, not old downloads).
+  void selectAll() => state = state.copyWith(selected: {
+        for (final f in state.findings)
+          if (!f.spec.needsAdmin &&
+              f.spec.special == null &&
+              f.spec.id != oldDownloadsId &&
+              f.items.isNotEmpty)
+            f.spec.id,
+      });
+
   void toggle(String id) {
     final next = {...state.selected};
     if (!next.remove(id)) next.add(id);

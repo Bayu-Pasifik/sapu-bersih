@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/scanner/large_files.dart';
 import 'format.dart';
+import 'l10n.dart';
 import 'theme.dart';
 import 'treemap_layout.dart';
 
@@ -16,11 +17,11 @@ Color kindColor(BuildContext context, FileKind kind) {
   };
 }
 
-String kindLabel(FileKind kind) => switch (kind) {
-      FileKind.video => 'Video',
-      FileKind.archive => 'Arsip',
-      FileKind.diskImage => 'Image disk',
-      FileKind.other => 'Lainnya',
+String kindLabel(AppLocalizations l, FileKind kind) => switch (kind) {
+      FileKind.video => l.kindVideo,
+      FileKind.archive => l.kindArchive,
+      FileKind.diskImage => l.kindDisk,
+      FileKind.other => l.kindOther,
     };
 
 class _Cell {
@@ -44,7 +45,7 @@ class FolderTreemap extends StatelessWidget {
   /// Cells under this share of the total are merged into one "others" cell.
   static const double minShare = 0.01;
 
-  List<_Cell> _cells() {
+  List<_Cell> _cells(AppLocalizations l) {
     final total = node.size;
     final cells = <_Cell>[];
     var other = 0;
@@ -57,22 +58,23 @@ class FolderTreemap extends StatelessWidget {
     }
     if (node.looseBytes > 0) {
       if (total > 0 && node.looseBytes / total >= minShare) {
-        cells.add(_Cell('File di folder ini', node.looseBytes, FileKind.other));
+        cells.add(_Cell(l.treeLoose, node.looseBytes, FileKind.other));
       } else {
         other += node.looseBytes;
       }
     }
-    if (other > 0) cells.add(_Cell('Lainnya', other, FileKind.other));
+    if (other > 0) cells.add(_Cell(l.treeOthers, other, FileKind.other));
     cells.sort((a, b) => b.size.compareTo(a.size));
     return cells;
   }
 
   @override
   Widget build(BuildContext context) {
-    final cells = _cells();
+    final l = context.l10n;
+    final cells = _cells(l);
     if (cells.isEmpty) {
       return Center(
-          child: Text('Folder ini kosong.', style: Theme.of(context).textTheme.bodySmall));
+          child: Text(l.treeEmptyFolder, style: Theme.of(context).textTheme.bodySmall));
     }
     return LayoutBuilder(builder: (context, box) {
       final rects = squarify(
@@ -87,6 +89,7 @@ class FolderTreemap extends StatelessWidget {
             child: _CellView(
               cell: cells[r.index],
               share: node.size == 0 ? 0 : cells[r.index].size / node.size,
+              openHint: l.treeClickOpen,
               onTap: cells[r.index].node == null
                   ? null
                   : () => onOpen(cells[r.index].node!),
@@ -98,11 +101,17 @@ class FolderTreemap extends StatelessWidget {
 }
 
 class _CellView extends StatelessWidget {
-  const _CellView({required this.cell, required this.share, required this.onTap});
+  const _CellView({
+    required this.cell,
+    required this.share,
+    required this.onTap,
+    required this.openHint,
+  });
 
   final _Cell cell;
   final double share;
   final VoidCallback? onTap;
+  final String openHint;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +119,7 @@ class _CellView extends StatelessWidget {
     final c = context.colors;
     return Tooltip(
       message: '${cell.label}\n${formatBytes(cell.size)} (${(share * 100).toStringAsFixed(1)}%)'
-          '${cell.node == null ? '' : '\nKlik untuk membuka'}',
+          '${cell.node == null ? '' : '\n$openHint'}',
       waitDuration: const Duration(milliseconds: 300),
       child: Padding(
         padding: const EdgeInsets.all(1),
@@ -162,7 +171,7 @@ class TreemapLegend extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: kindColor(context, k), borderRadius: BorderRadius.circular(2))),
             const SizedBox(width: 6),
-            Text(kindLabel(k), style: Theme.of(context).textTheme.bodySmall),
+            Text(kindLabel(context.l10n, k), style: Theme.of(context).textTheme.bodySmall),
           ]),
       ]);
 }

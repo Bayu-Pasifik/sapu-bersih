@@ -8,7 +8,7 @@ import 'package:sapubersih/core/scanner/duplicate_finder.dart';
 import 'package:sapubersih/core/scanner/large_files.dart';
 import 'package:sapubersih/core/scanner/walker.dart';
 
-/// Run with: flutter test --tags perf
+/// Run with: flutter test --run-skipped --tags perf
 void main() {
   test('100,000 small files: walk under 30 s, whole duplicate scan under 60 s',
       () async {

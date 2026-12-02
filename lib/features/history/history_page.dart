@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/db/database.dart';
 import '../../core/db/providers.dart';
 import '../../shared/format.dart';
+import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
 
 class HistoryPage extends ConsumerWidget {
@@ -13,6 +14,7 @@ class HistoryPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final sessions = ref.watch(historyProvider);
     final theme = Theme.of(context);
     final c = context.colors;
@@ -28,15 +30,16 @@ class HistoryPage extends ConsumerWidget {
             border: Border(bottom: BorderSide(color: c.border)),
           ),
           child: Row(children: [
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Riwayat', style: theme.textTheme.titleLarge),
-              Text('Total dihemat: ${formatBytes(freed)}', style: theme.textTheme.bodySmall),
-            ]),
-            const Spacer(),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.historyTitle, style: theme.textTheme.titleLarge),
+                Text(l.historyTotal(formatBytes(freed)), style: theme.textTheme.bodySmall),
+              ]),
+            ),
             OutlinedButton.icon(
               onPressed: () => Process.run('explorer.exe', ['shell:RecycleBinFolder']),
               icon: const Icon(Icons.restore_from_trash_outlined, size: 18),
-              label: const Text('Buka Recycle Bin'),
+              label: Text(l.openRecycleBin),
             ),
             const SizedBox(width: 8),
             OutlinedButton(
@@ -46,16 +49,15 @@ class HistoryPage extends ConsumerWidget {
                       final ok = await showDialog<bool>(
                         context: context,
                         builder: (ctx) => AlertDialog(
-                          title: const Text('Hapus riwayat?'),
-                          content: const Text(
-                              'Hanya catatan riwayat yang dihapus. File di Recycle Bin tidak terpengaruh.'),
+                          title: Text(l.historyClearTitle),
+                          content: Text(l.historyClearBody),
                           actions: [
                             OutlinedButton(
                                 onPressed: () => Navigator.pop(ctx, false),
-                                child: const Text('Batal')),
+                                child: Text(l.actionCancel)),
                             FilledButton(
                                 onPressed: () => Navigator.pop(ctx, true),
-                                child: const Text('Hapus riwayat')),
+                                child: Text(l.historyClear)),
                           ],
                         ),
                       );
@@ -64,15 +66,13 @@ class HistoryPage extends ConsumerWidget {
                         ref.invalidate(historyProvider);
                       }
                     },
-              child: const Text('Hapus riwayat'),
+              child: Text(l.historyClear),
             ),
           ]),
         ),
         Expanded(
           child: sessions.isEmpty
-              ? Center(
-                  child: Text('Belum ada riwayat pembersihan.',
-                      style: theme.textTheme.bodySmall))
+              ? Center(child: Text(l.historyEmpty, style: theme.textTheme.bodySmall))
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: sessions.length,
@@ -91,6 +91,7 @@ class _SessionTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final c = context.colors;
     final sim = session.isSimulation;
     return Container(
@@ -114,11 +115,11 @@ class _SessionTile extends ConsumerWidget {
                 color: (sim ? c.textMuted : c.primary).withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Text(sim ? 'Simulasi' : 'Bersih',
+              child: Text(sim ? l.modeSimulation : l.modeClean,
                   style: TextStyle(fontSize: 11, color: sim ? c.textMuted : c.primary)),
             ),
           ]),
-          subtitle: Text('${session.filesCount} item · ${formatBytes(session.bytesFreed)}',
+          subtitle: Text(l.historyItems(session.filesCount, formatBytes(session.bytesFreed)),
               style: Theme.of(context).textTheme.bodySmall),
           children: [
             for (final item in ref.read(databaseProvider).sessionItems(session.id).take(200))
