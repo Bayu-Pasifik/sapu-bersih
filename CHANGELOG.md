@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (2026-12-26)
+
+### Added
+- Update from inside the app: the installed copy downloads the new installer, checks its SHA-256, installs over itself and reopens. The portable copy still links to the release page.
+
+### Fixed
+- The window no longer freezes while large folders move to the Recycle Bin or while the bin is emptied.
+- Windows now asks before anything too big for the Recycle Bin is deleted permanently.
+
 ## 1.1.0 (2026-12-26)
 
 ### Added
