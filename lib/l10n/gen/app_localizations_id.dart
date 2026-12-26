@@ -649,6 +649,23 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get updateInstall => 'Perbarui sekarang';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Mengunduh $percent%';
+  }
+
+  @override
+  String get updateBusy =>
+      'Tunggu pindai atau pembersihan selesai, lalu coba lagi.';
+
+  @override
+  String updateInstallFailed(String message) {
+    return 'Gagal memperbarui: $message';
+  }
+
+  @override
   String get updateOpen => 'Buka halaman unduhan';
 
   @override
@@ -678,5 +695,5 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get setUpdatePrivacy =>
-      'Hanya meminta info rilis terbaru dari GitHub. Tidak ada data dikirim.';
+      'Hanya meminta info rilis terbaru dari GitHub. Tidak ada data dikirim. Installer baru diunduh hanya saat kamu menekan Perbarui.';
 }

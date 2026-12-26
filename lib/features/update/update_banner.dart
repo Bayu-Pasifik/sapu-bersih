@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
+import 'update_button.dart';
 import 'update_controller.dart';
 
 /// Quietly checks for a newer release once at start-up and shows a banner
@@ -42,10 +43,7 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
             child: Text(l.updateAvailable(available.version),
                 maxLines: 2, overflow: TextOverflow.ellipsis),
           ),
-          TextButton(
-            onPressed: () => openReleaseUrl(available.pageUrl),
-            child: Text(l.updateOpen),
-          ),
+          UpdateButton(available: available),
           TextButton(
             onPressed: ref.read(updateControllerProvider.notifier).dismiss,
             child: Text(l.dismiss),

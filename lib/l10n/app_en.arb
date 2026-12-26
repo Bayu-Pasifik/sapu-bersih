@@ -197,6 +197,12 @@
   "blockMissing": "File no longer exists",
   "updateAvailable": "New version {version} is available.",
   "@updateAvailable": {"placeholders": {"version": {"type": "String"}}},
+  "updateInstall": "Update now",
+  "updateDownloading": "Downloading {percent}%",
+  "@updateDownloading": {"placeholders": {"percent": {"type": "int"}}},
+  "updateBusy": "Wait for the scan or cleaning to finish, then try again.",
+  "updateInstallFailed": "Update failed: {message}",
+  "@updateInstallFailed": {"placeholders": {"message": {"type": "String"}}},
   "updateOpen": "Open download page",
   "setUpdates": "Updates",
   "setUpdateCurrent": "Installed version: {version}",
@@ -207,5 +213,5 @@
   "setUpdateFailed": "Check failed: {message}",
   "@setUpdateFailed": {"placeholders": {"message": {"type": "String"}}},
   "setUpdateAuto": "Check automatically at start-up",
-  "setUpdatePrivacy": "Only asks GitHub for the latest release info. No data is sent."
+  "setUpdatePrivacy": "Only asks GitHub for the latest release info. No data is sent. A new installer is downloaded only when you press Update."
 }

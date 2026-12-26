@@ -1,6 +1,6 @@
 /// Version of this build. Keep in sync with `version:` in pubspec.yaml
 /// (a test fails when they differ).
-const String appVersion = '1.1.0';
+const String appVersion = '1.2.0';
 
 /// Repository the update check reads releases from.
 const String releasesApi =

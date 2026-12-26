@@ -2,7 +2,7 @@
 ; Per-user install without admin by default; the user may choose all users.
 
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #define AppVersion "1.2.0"
 #endif
 #define AppName "SapuBersih"
 #define AppExe "sapubersih.exe"
@@ -75,6 +75,14 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Jalankan {#AppName}"; Flags: nowait postinstall skipifsilent
+; The in-app update installs silently and asks to be reopened.
+Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: ShouldRelaunch
+
+[Code]
+function ShouldRelaunch: Boolean;
+begin
+  Result := WizardSilent and (Pos('/RELAUNCH', Uppercase(GetCmdTail)) > 0);
+end;
 
 [UninstallDelete]
 ; The database and logs live in %LOCALAPPDATA%\SapuBersih. They are kept on

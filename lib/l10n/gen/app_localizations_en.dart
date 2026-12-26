@@ -646,6 +646,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get updateInstall => 'Update now';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get updateBusy =>
+      'Wait for the scan or cleaning to finish, then try again.';
+
+  @override
+  String updateInstallFailed(String message) {
+    return 'Update failed: $message';
+  }
+
+  @override
   String get updateOpen => 'Open download page';
 
   @override
@@ -675,5 +692,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setUpdatePrivacy =>
-      'Only asks GitHub for the latest release info. No data is sent.';
+      'Only asks GitHub for the latest release info. No data is sent. A new installer is downloaded only when you press Update.';
 }

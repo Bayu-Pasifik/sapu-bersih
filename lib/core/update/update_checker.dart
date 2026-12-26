@@ -19,6 +19,7 @@ class UpdateAvailable extends UpdateResult {
     required this.pageUrl,
     required this.notes,
     this.installerUrl,
+    this.checksumsUrl,
   });
 
   final String version;
@@ -29,6 +30,9 @@ class UpdateAvailable extends UpdateResult {
 
   /// Direct link to the installer asset, when the release has one.
   final String? installerUrl;
+
+  /// Direct link to `SHA256SUMS.txt`, used to check the download.
+  final String? checksumsUrl;
 }
 
 class UpdateFailed extends UpdateResult {
@@ -57,7 +61,7 @@ Future<({int status, String body})> _httpFetch(Uri uri) async {
 
 /// Asks GitHub for the latest release and compares it with [current].
 ///
-/// Read-only: it never downloads or installs anything. Drafts and
+/// Read-only: downloading is up to [UpdateInstaller], on request. Drafts and
 /// pre-releases are ignored by the `/releases/latest` endpoint.
 class UpdateChecker {
   const UpdateChecker({
@@ -99,16 +103,16 @@ class UpdateChecker {
     if (!(latest > cur)) return UpToDate(current);
 
     String? installer;
+    String? checksums;
     final assets = json['assets'];
     if (assets is List) {
       for (final a in assets) {
         if (a is Map<String, dynamic>) {
           final name = a['name'];
           final url = a['browser_download_url'];
-          if (name is String && url is String && name.contains('Setup') && name.endsWith('.exe')) {
-            installer = url;
-            break;
-          }
+          if (name is! String || url is! String) continue;
+          if (name.contains('Setup') && name.endsWith('.exe')) installer ??= url;
+          if (name == 'SHA256SUMS.txt') checksums = url;
         }
       }
     }
@@ -118,6 +122,7 @@ class UpdateChecker {
       pageUrl: page is String && page.startsWith('https://github.com/') ? page : releasesPage,
       notes: (json['body'] as String?)?.trim() ?? '',
       installerUrl: installer,
+      checksumsUrl: checksums,
     );
   }
 }

@@ -1190,6 +1190,30 @@ abstract class AppLocalizations {
   /// **'Versi baru {version} tersedia.'**
   String updateAvailable(String version);
 
+  /// No description provided for @updateInstall.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbarui sekarang'**
+  String get updateInstall;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengunduh {percent}%'**
+  String updateDownloading(int percent);
+
+  /// No description provided for @updateBusy.
+  ///
+  /// In id, this message translates to:
+  /// **'Tunggu pindai atau pembersihan selesai, lalu coba lagi.'**
+  String get updateBusy;
+
+  /// No description provided for @updateInstallFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memperbarui: {message}'**
+  String updateInstallFailed(String message);
+
   /// No description provided for @updateOpen.
   ///
   /// In id, this message translates to:
@@ -1241,7 +1265,7 @@ abstract class AppLocalizations {
   /// No description provided for @setUpdatePrivacy.
   ///
   /// In id, this message translates to:
-  /// **'Hanya meminta info rilis terbaru dari GitHub. Tidak ada data dikirim.'**
+  /// **'Hanya meminta info rilis terbaru dari GitHub. Tidak ada data dikirim. Installer baru diunduh hanya saat kamu menekan Perbarui.'**
   String get setUpdatePrivacy;
 }
 

@@ -9,6 +9,7 @@ import '../../shared/format.dart';
 import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
 import 'settings_controller.dart';
+import '../update/update_button.dart';
 import '../update/update_controller.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -140,10 +141,7 @@ class SettingsPage extends ConsumerWidget {
                       style: TextStyle(color: c.danger)),
                   UpdateAvailable() => Row(children: [
                       Expanded(child: Text(l.updateAvailable(r.version))),
-                      FilledButton(
-                        onPressed: () => openReleaseUrl(r.pageUrl),
-                        child: Text(l.updateOpen),
-                      ),
+                      UpdateButton(available: r),
                     ]),
                 },
               ),

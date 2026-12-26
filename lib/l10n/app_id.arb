@@ -236,6 +236,12 @@
   "blockMissing": "File sudah tidak ada",
   "updateAvailable": "Versi baru {version} tersedia.",
   "@updateAvailable": {"placeholders": {"version": {"type": "String"}}},
+  "updateInstall": "Perbarui sekarang",
+  "updateDownloading": "Mengunduh {percent}%",
+  "@updateDownloading": {"placeholders": {"percent": {"type": "int"}}},
+  "updateBusy": "Tunggu pindai atau pembersihan selesai, lalu coba lagi.",
+  "updateInstallFailed": "Gagal memperbarui: {message}",
+  "@updateInstallFailed": {"placeholders": {"message": {"type": "String"}}},
   "updateOpen": "Buka halaman unduhan",
   "setUpdates": "Pembaruan",
   "setUpdateCurrent": "Versi terpasang: {version}",
@@ -246,5 +252,5 @@
   "setUpdateFailed": "Gagal memeriksa: {message}",
   "@setUpdateFailed": {"placeholders": {"message": {"type": "String"}}},
   "setUpdateAuto": "Cek otomatis saat aplikasi dibuka",
-  "setUpdatePrivacy": "Hanya meminta info rilis terbaru dari GitHub. Tidak ada data dikirim."
+  "setUpdatePrivacy": "Hanya meminta info rilis terbaru dari GitHub. Tidak ada data dikirim. Installer baru diunduh hanya saat kamu menekan Perbarui."
 }
