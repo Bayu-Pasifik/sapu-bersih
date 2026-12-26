@@ -6,6 +6,7 @@ import '../../core/dev/dev_folder_detector.dart';
 import '../../shared/format.dart';
 import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
+import '../../shared/tile_card.dart';
 import '../cleanup/cleanup_action_bar.dart';
 import '../cleanup/cleanup_common.dart';
 import '../cleanup/confirm_dialog.dart';
@@ -143,14 +144,10 @@ class _Table extends StatelessWidget {
             final selected = state.selected.contains(f.path);
             return Opacity(
               opacity: f.removable ? 1 : 0.55,
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 6),
-                decoration: BoxDecoration(
-                  color: c.surface,
-                  border: Border.all(color: selected ? c.primary : c.border),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: CheckboxListTile(
+              child: TileCard(
+selected: selected,
+gap: 6,
+child: CheckboxListTile(
                   value: selected,
                   onChanged: f.removable ? (_) => ctl.toggle(f) : null,
                   controlAffinity: ListTileControlAffinity.leading,

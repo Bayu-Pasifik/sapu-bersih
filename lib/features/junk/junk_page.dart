@@ -5,6 +5,7 @@ import '../../core/junk/junk_scanner.dart';
 import '../../shared/format.dart';
 import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
+import '../../shared/tile_card.dart';
 import '../cleanup/cleanup_action_bar.dart';
 import '../cleanup/cleanup_common.dart';
 import '../cleanup/confirm_dialog.dart';
@@ -112,14 +113,9 @@ class _CategoryRow extends StatelessWidget {
     final irreversible = spec.special != null;
     return Opacity(
       opacity: empty ? 0.55 : 1,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        decoration: BoxDecoration(
-          color: c.surface,
-          border: Border.all(color: selected ? c.primary : c.border),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: CheckboxListTile(
+      child: TileCard(
+selected: selected,
+child: CheckboxListTile(
           value: selected,
           onChanged: empty ? null : (_) => onToggle(),
           controlAffinity: ListTileControlAffinity.leading,

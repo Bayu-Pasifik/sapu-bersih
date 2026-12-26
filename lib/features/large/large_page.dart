@@ -7,6 +7,7 @@ import '../../shared/format.dart';
 import '../../shared/iso_treemap_widget.dart';
 import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
+import '../../shared/tile_card.dart';
 import '../../shared/treemap_widget.dart';
 import '../cleanup/cleanup_action_bar.dart';
 import '../cleanup/cleanup_common.dart';
@@ -107,16 +108,10 @@ class _ListView extends ConsumerWidget {
       itemBuilder: (_, i) {
         final f = files[i];
         final selected = s.selected.contains(f.path);
-        // Material, not a coloured box, so the tile can paint its ink.
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Material(
-          color: c.surface,
-          shape: RoundedRectangleBorder(
-            side: BorderSide(color: selected ? c.primary : c.border),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: CheckboxListTile(
+                return TileCard(
+selected: selected,
+gap: 6,
+child: CheckboxListTile(
             value: selected,
             onChanged: (_) => ctl.toggle(f.path),
             controlAffinity: ListTileControlAffinity.leading,
@@ -136,7 +131,6 @@ class _ListView extends ConsumerWidget {
                       fontWeight: FontWeight.w600,
                       fontFeatures: [FontFeature.tabularFigures()])),
             ]),
-          ),
           ),
         );
       },

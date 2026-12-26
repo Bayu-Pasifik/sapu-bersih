@@ -5,6 +5,7 @@ import '../../core/scanner/models.dart';
 import '../../shared/format.dart';
 import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
+import '../../shared/tile_card.dart';
 import '../cleanup/cleanup_action_bar.dart';
 import '../cleanup/cleanup_common.dart';
 import '../cleanup/confirm_dialog.dart';
@@ -195,14 +196,9 @@ class _GroupDetail extends ConsumerWidget {
             // The only unmarked file of a group is the one kept.
             final kept = !marked &&
                 group.files.where((x) => !s.selected.contains(x.path)).length == 1;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: c.surface,
-                border: Border.all(color: marked ? c.primary : c.border),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: CheckboxListTile(
+            return TileCard(
+selected: marked,
+child: CheckboxListTile(
                 value: marked,
                 onChanged: kept
                     ? null
