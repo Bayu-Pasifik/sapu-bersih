@@ -20,16 +20,18 @@ final topFilesProvider = Provider<List<FileEntry>>((ref) {
   return topLargest(files, n: 50);
 });
 
+enum LargeView { list, treemap, iso }
+
 class LargeState {
   const LargeState({
-    this.showTreemap = false,
+    this.view = LargeView.list,
     this.trail = const [],
     this.selected = const {},
     this.report,
     this.cleaning = false,
   });
 
-  final bool showTreemap;
+  final LargeView view;
 
   /// Path of folders opened in the treemap, from the top.
   final List<FolderNode> trail;
@@ -38,14 +40,14 @@ class LargeState {
   final bool cleaning;
 
   LargeState copyWith({
-    bool? showTreemap,
+    LargeView? view,
     List<FolderNode>? trail,
     Set<String>? selected,
     CleanReport? report,
     bool? cleaning,
   }) =>
       LargeState(
-        showTreemap: showTreemap ?? this.showTreemap,
+        view: view ?? this.view,
         trail: trail ?? this.trail,
         selected: selected ?? this.selected,
         report: report ?? this.report,
@@ -66,7 +68,7 @@ class LargeController extends Notifier<LargeState> {
     return const LargeState();
   }
 
-  void setView({required bool treemap}) => state = state.copyWith(showTreemap: treemap);
+  void setView(LargeView view) => state = state.copyWith(view: view);
 
   void open(FolderNode node) => state = state.copyWith(trail: [...state.trail, node]);
 
@@ -102,7 +104,7 @@ class LargeController extends Notifier<LargeState> {
     if (mode == CleanMode.clean) {
       final gone = report.processed.map((i) => i.path).toSet();
       ref.read(scanControllerProvider.notifier).removeFiles(gone);
-      state = LargeState(report: report, showTreemap: state.showTreemap);
+      state = LargeState(report: report, view: state.view);
     } else {
       state = state.copyWith(report: report, cleaning: false);
     }

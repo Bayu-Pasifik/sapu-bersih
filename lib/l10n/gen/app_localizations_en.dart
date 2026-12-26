@@ -423,6 +423,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewTreemap => 'Treemap';
 
   @override
+  String get view3d => '3D';
+
+  @override
+  String get view3dHint => 'Drag to rotate. Click a block to open.';
+
+  @override
+  String get view3dReset => 'Reset view';
+
+  @override
   String get showInExplorer => 'Show in Explorer';
 
   @override

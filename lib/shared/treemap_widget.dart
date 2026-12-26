@@ -24,8 +24,9 @@ String kindLabel(AppLocalizations l, FileKind kind) => switch (kind) {
       FileKind.other => l.kindOther,
     };
 
-class _Cell {
-  _Cell(this.label, this.size, this.kind, {this.node});
+/// One block of a treemap: a sub-folder, loose files or the merged rest.
+class TreeCell {
+  TreeCell(this.label, this.size, this.kind, {this.node});
 
   final String label;
   final int size;
@@ -35,6 +36,33 @@ class _Cell {
   final FolderNode? node;
 }
 
+/// Cells under this share of the total are merged into one "others" cell.
+const double _minShare = 0.01;
+
+/// Blocks for the sub-folders of [node], largest first.
+List<TreeCell> buildTreeCells(FolderNode node, AppLocalizations l) {
+  final total = node.size;
+  final cells = <TreeCell>[];
+  var other = 0;
+  for (final ch in node.children) {
+    if (total > 0 && ch.size / total >= _minShare) {
+      cells.add(TreeCell(ch.name, ch.size, ch.dominantKind, node: ch));
+    } else {
+      other += ch.size;
+    }
+  }
+  if (node.looseBytes > 0) {
+    if (total > 0 && node.looseBytes / total >= _minShare) {
+      cells.add(TreeCell(l.treeLoose, node.looseBytes, FileKind.other));
+    } else {
+      other += node.looseBytes;
+    }
+  }
+  if (other > 0) cells.add(TreeCell(l.treeOthers, other, FileKind.other));
+  cells.sort((a, b) => b.size.compareTo(a.size));
+  return cells;
+}
+
 /// Clickable treemap of the sub-folders of [node].
 class FolderTreemap extends StatelessWidget {
   const FolderTreemap({super.key, required this.node, required this.onOpen});
@@ -42,36 +70,10 @@ class FolderTreemap extends StatelessWidget {
   final FolderNode node;
   final ValueChanged<FolderNode> onOpen;
 
-  /// Cells under this share of the total are merged into one "others" cell.
-  static const double minShare = 0.01;
-
-  List<_Cell> _cells(AppLocalizations l) {
-    final total = node.size;
-    final cells = <_Cell>[];
-    var other = 0;
-    for (final ch in node.children) {
-      if (total > 0 && ch.size / total >= minShare) {
-        cells.add(_Cell(ch.name, ch.size, ch.dominantKind, node: ch));
-      } else {
-        other += ch.size;
-      }
-    }
-    if (node.looseBytes > 0) {
-      if (total > 0 && node.looseBytes / total >= minShare) {
-        cells.add(_Cell(l.treeLoose, node.looseBytes, FileKind.other));
-      } else {
-        other += node.looseBytes;
-      }
-    }
-    if (other > 0) cells.add(_Cell(l.treeOthers, other, FileKind.other));
-    cells.sort((a, b) => b.size.compareTo(a.size));
-    return cells;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cells = _cells(l);
+    final cells = buildTreeCells(node, l);
     if (cells.isEmpty) {
       return Center(
           child: Text(l.treeEmptyFolder, style: Theme.of(context).textTheme.bodySmall));
@@ -108,7 +110,7 @@ class _CellView extends StatelessWidget {
     required this.openHint,
   });
 
-  final _Cell cell;
+  final TreeCell cell;
   final double share;
   final VoidCallback? onTap;
   final String openHint;

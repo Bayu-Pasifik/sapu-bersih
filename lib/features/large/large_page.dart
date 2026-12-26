@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/format.dart';
+import '../../shared/iso_treemap_widget.dart';
 import '../../shared/l10n.dart';
 import '../../shared/theme.dart';
 import '../../shared/treemap_widget.dart';
@@ -52,19 +53,26 @@ class LargePage extends ConsumerWidget {
                     style: theme.textTheme.bodySmall),
               ]),
             ),
-            SegmentedButton<bool>(
+            SegmentedButton<LargeView>(
               segments: [
-                ButtonSegment(value: false, icon: const Icon(Icons.list), label: Text(l.viewList)),
+                ButtonSegment(value: LargeView.list, icon: const Icon(Icons.list), label: Text(l.viewList)),
                 ButtonSegment(
-                    value: true, icon: const Icon(Icons.grid_view), label: Text(l.viewTreemap)),
+                    value: LargeView.treemap,
+                    icon: const Icon(Icons.grid_view),
+                    label: Text(l.viewTreemap)),
+                ButtonSegment(
+                    value: LargeView.iso,
+                    icon: const Icon(Icons.view_in_ar),
+                    label: Text(l.view3d)),
               ],
-              selected: {s.showTreemap},
-              onSelectionChanged: (v) => ctl.setView(treemap: v.first),
+              selected: {s.view},
+              onSelectionChanged: (v) => ctl.setView(v.first),
             ),
           ]),
         ),
-        Expanded(child: s.showTreemap ? const _TreemapView() : const _ListView()),
-        if (!s.showTreemap)
+        Expanded(
+            child: s.view == LargeView.list ? const _ListView() : const _TreemapView()),
+        if (s.view == LargeView.list)
           CleanupActionBar(
             count: s.selected.length,
             bytes: ctl.selectedBytes,
@@ -99,11 +107,13 @@ class _ListView extends ConsumerWidget {
       itemBuilder: (_, i) {
         final f = files[i];
         final selected = s.selected.contains(f.path);
-        return Container(
-          margin: const EdgeInsets.only(bottom: 6),
-          decoration: BoxDecoration(
-            color: c.surface,
-            border: Border.all(color: selected ? c.primary : c.border),
+        // Material, not a coloured box, so the tile can paint its ink.
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Material(
+          color: c.surface,
+          shape: RoundedRectangleBorder(
+            side: BorderSide(color: selected ? c.primary : c.border),
             borderRadius: BorderRadius.circular(10),
           ),
           child: CheckboxListTile(
@@ -126,6 +136,7 @@ class _ListView extends ConsumerWidget {
                       fontWeight: FontWeight.w600,
                       fontFeatures: [FontFeature.tabularFigures()])),
             ]),
+          ),
           ),
         );
       },
@@ -161,7 +172,10 @@ class _TreemapView extends ConsumerWidget {
           ],
         ]),
         const SizedBox(height: 8),
-        Expanded(child: FolderTreemap(node: current, onOpen: ctl.open)),
+        Expanded(
+            child: s.view == LargeView.iso
+                ? IsoTreemap(node: current, onOpen: ctl.open)
+                : FolderTreemap(node: current, onOpen: ctl.open)),
         const SizedBox(height: 8),
         const TreemapLegend(),
       ]),

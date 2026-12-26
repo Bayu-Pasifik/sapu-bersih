@@ -425,6 +425,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get viewTreemap => 'Treemap';
 
   @override
+  String get view3d => '3D';
+
+  @override
+  String get view3dHint => 'Geser untuk memutar. Klik balok untuk membuka.';
+
+  @override
+  String get view3dReset => 'Atur ulang tampilan';
+
+  @override
   String get showInExplorer => 'Tampilkan di Explorer';
 
   @override

@@ -794,6 +794,24 @@ abstract class AppLocalizations {
   /// **'Treemap'**
   String get viewTreemap;
 
+  /// No description provided for @view3d.
+  ///
+  /// In id, this message translates to:
+  /// **'3D'**
+  String get view3d;
+
+  /// No description provided for @view3dHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Geser untuk memutar. Klik balok untuk membuka.'**
+  String get view3dHint;
+
+  /// No description provided for @view3dReset.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur ulang tampilan'**
+  String get view3dReset;
+
   /// No description provided for @showInExplorer.
   ///
   /// In id, this message translates to:
