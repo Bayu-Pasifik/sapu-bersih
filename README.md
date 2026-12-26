@@ -26,7 +26,7 @@ Aplikasi Windows untuk mencari file duplikat, sampah sistem, dan folder build pr
 | Duplicates | Staged detection (size, partial hash, full SHA-256), auto-select by newest, oldest or shortest path |
 | Junk | User Temp, Chrome and Edge cache, thumbnails, crash dumps, Windows Temp and Update cache (admin), Recycle Bin, old installers in Downloads |
 | Dev projects | Finds regenerable folders, shows how to recreate them, respects git state |
-| Large files | Top 50 list and a clickable treemap |
+| Large files | Top 50 list, a clickable treemap and a rotatable 3D view |
 | History | Every simulation and clean, with the items |
 | Settings | Excluded folders, thresholds, language, theme, hash cache, update check |
 

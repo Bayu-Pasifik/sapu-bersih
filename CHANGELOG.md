@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 (2026-12-26)
+
+### Added
+- 3D view for large files: blocks whose floor area and height follow folder size. Drag to rotate, click to open a folder.
+
+### Fixed
+- An unexpected error no longer cascades into layout crashes while the error banner updates.
+- Quick Scan no longer fails when you leave the Home page before it finishes.
+- List rows no longer raise a Flutter assertion in debug builds.
+
 ## 1.0.0 (2026-12-02)
 
 First version. See `docs/TASKS.md` for the task list this was built from.
