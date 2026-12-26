@@ -35,7 +35,11 @@ class _Flag extends Notifier<bool> {
 /// Runs junk, dev folder and duplicate scans together. All of them only read.
 Future<void> runQuickScan(WidgetRef ref) async {
   if (ref.read(quickScanRunningProvider)) return;
-  ref.read(quickScanRunningProvider.notifier).set(true);
+  // Read everything up front: the page may be gone before the scans finish.
+  final running = ref.read(quickScanRunningProvider.notifier);
+  final junk = ref.read(junkControllerProvider.notifier);
+  final dev = ref.read(devControllerProvider.notifier);
+  running.set(true);
   try {
     final scan = ref.read(scanControllerProvider.notifier);
     if (ref.read(scanControllerProvider).roots.isEmpty) {
@@ -44,12 +48,9 @@ Future<void> runQuickScan(WidgetRef ref) async {
       }
     }
     scan.start();
-    await Future.wait([
-      ref.read(junkControllerProvider.notifier).scan(),
-      ref.read(devControllerProvider.notifier).scan(),
-    ]);
+    await Future.wait([junk.scan(), dev.scan()]);
   } finally {
-    ref.read(quickScanRunningProvider.notifier).set(false);
+    running.set(false);
   }
 }
 

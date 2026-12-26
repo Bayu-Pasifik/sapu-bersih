@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 // window_manager 0.7 keeps the 0.5-style API in legacy.dart; same as rename-peek.
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
@@ -41,13 +42,17 @@ Future<void> main() async {
   );
 
   // Every uncaught error is logged and surfaced as a banner instead of a crash.
+  // Flutter reports errors in the middle of build and layout, where changing a
+  // provider is not allowed, so the banner is updated afterwards.
+  void showError(Object error) => scheduleMicrotask(
+      () => container.read(lastErrorProvider.notifier).report(error));
   FlutterError.onError = (details) {
     log.error(details.exception, details.stack);
-    container.read(lastErrorProvider.notifier).report(details.exception);
+    showError(details.exception);
   };
   PlatformDispatcher.instance.onError = (error, stack) {
     log.error(error, stack);
-    container.read(lastErrorProvider.notifier).report(error);
+    showError(error);
     return true;
   };
 
