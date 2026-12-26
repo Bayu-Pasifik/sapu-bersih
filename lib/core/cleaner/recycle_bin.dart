@@ -1,5 +1,6 @@
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:ffi/ffi.dart';
 
@@ -30,6 +31,10 @@ const int _fofNoConfirmation = 0x0010;
 const int _fofAllowUndo = 0x0040;
 const int _fofNoErrorUi = 0x0400;
 
+// Without this, "yes to all" also answers the question whether something too
+// big for the Recycle Bin should be deleted permanently.
+const int _fofWantNukeWarning = 0x4000;
+
 typedef _ShFileOpNative = Int32 Function(Pointer<_ShFileOpStruct>);
 typedef _ShFileOpDart = int Function(Pointer<_ShFileOpStruct>);
 
@@ -50,35 +55,57 @@ abstract class RecycleBin {
 class WindowsRecycleBin implements RecycleBin {
   WindowsRecycleBin();
 
-  late final _ShFileOpDart _shFileOperation = DynamicLibrary.open('shell32.dll')
-      .lookupFunction<_ShFileOpNative, _ShFileOpDart>('SHFileOperationW');
-
   @override
   Future<RecycleResult> moveToRecycleBin(List<String> paths) async {
     if (paths.isEmpty) return const RecycleResult(ok: true);
     if (!Platform.isWindows) {
       return const RecycleResult(ok: false, errorCode: -1);
     }
-    // pFrom is a double-null-terminated list of full paths.
-    final joined = '${paths.join('\u0000')}\u0000';
-    final pFrom = joined.toNativeUtf16();
-    final op = calloc<_ShFileOpStruct>();
-    try {
-      op.ref
-        ..hwnd = 0
-        ..wFunc = _foDelete
-        ..pFrom = pFrom
-        ..pTo = nullptr
-        ..fFlags = _fofAllowUndo | _fofNoConfirmation | _fofSilent | _fofNoErrorUi
-        ..fAnyOperationsAborted = 0
-        ..hNameMappings = nullptr
-        ..lpszProgressTitle = nullptr;
-      final code = _shFileOperation(op);
-      final aborted = op.ref.fAnyOperationsAborted != 0;
-      return RecycleResult(ok: code == 0 && !aborted, errorCode: code, aborted: aborted);
-    } finally {
-      calloc.free(pFrom);
-      calloc.free(op);
+    // The shell call blocks until everything is moved, which takes minutes for
+    // large folders. Run it off the UI isolate so the window stays responsive.
+    return Isolate.run(() => _recycle(paths));
+  }
+}
+
+typedef _CoInitNative = Int32 Function(Pointer<Void>, Uint32);
+typedef _CoInitDart = int Function(Pointer<Void>, int);
+typedef _CoUninitNative = Void Function();
+typedef _CoUninitDart = void Function();
+
+/// Blocking. Must stay synchronous so COM is used on one thread.
+RecycleResult _recycle(List<String> paths) {
+  final ole32 = DynamicLibrary.open('ole32.dll');
+  final shFileOperation = DynamicLibrary.open('shell32.dll')
+      .lookupFunction<_ShFileOpNative, _ShFileOpDart>('SHFileOperationW');
+  // COINIT_APARTMENTTHREADED, which the shell expects.
+  final hr = ole32.lookupFunction<_CoInitNative, _CoInitDart>('CoInitializeEx')(nullptr, 0x2);
+
+  // pFrom is a double-null-terminated list of full paths.
+  final joined = '${paths.join('\u0000')}\u0000';
+  final pFrom = joined.toNativeUtf16();
+  final op = calloc<_ShFileOpStruct>();
+  try {
+    op.ref
+      ..hwnd = 0
+      ..wFunc = _foDelete
+      ..pFrom = pFrom
+      ..pTo = nullptr
+      ..fFlags = _fofAllowUndo |
+          _fofNoConfirmation |
+          _fofSilent |
+          _fofNoErrorUi |
+          _fofWantNukeWarning
+      ..fAnyOperationsAborted = 0
+      ..hNameMappings = nullptr
+      ..lpszProgressTitle = nullptr;
+    final code = shFileOperation(op);
+    final aborted = op.ref.fAnyOperationsAborted != 0;
+    return RecycleResult(ok: code == 0 && !aborted, errorCode: code, aborted: aborted);
+  } finally {
+    calloc.free(pFrom);
+    calloc.free(op);
+    if (hr >= 0) {
+      ole32.lookupFunction<_CoUninitNative, _CoUninitDart>('CoUninitialize')();
     }
   }
 }
@@ -125,8 +152,13 @@ class RecycleBinStats {
   }
 
   /// Empties the Recycle Bin for all drives. This is permanent.
-  static bool emptyAll() {
+  /// Runs off the UI isolate: a full bin takes minutes.
+  static Future<bool> emptyAll() async {
     if (!Platform.isWindows) return false;
+    return Isolate.run(_emptyAll);
+  }
+
+  static bool _emptyAll() {
     final fn = DynamicLibrary.open('shell32.dll')
         .lookupFunction<_EmptyNative, _EmptyDart>('SHEmptyRecycleBinW');
     // SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND

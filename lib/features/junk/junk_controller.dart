@@ -167,7 +167,7 @@ class JunkController extends Notifier<JunkState> {
     var processed = report.processed;
     final bin = state.byId('recycle_bin');
     if (bin != null && state.selected.contains('recycle_bin')) {
-      final emptied = simulate || RecycleBinStats.emptyAll();
+      final emptied = simulate || await RecycleBinStats.emptyAll();
       final entry = CleanItem(
           path: 'Recycle Bin', size: bin.bytes, category: ItemCategory.junk);
       if (emptied) processed = [...processed, entry];
